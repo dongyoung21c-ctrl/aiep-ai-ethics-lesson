@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리 반 AI 윤리 규칙 만들기</title>
+<link rel="stylesheet" href="common/style.css">
+<style>
+section { margin: 26px 0; }
+.num { font-family: var(--title); background: var(--sky); color: #fff; border-radius: 50%; width: 40px; height: 40px; display: inline-grid; place-items: center; margin-right: 8px; font-size: 22px; }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.roles div { background: var(--sky-pale); border-radius: 14px; padding: 12px 14px; }
+.roles b { font-family: var(--title); font-weight: 400; font-size: 20px; color: var(--sky-deep); }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.case { border-radius: 18px; padding: 18px; background: #fff; border: 2px solid var(--line); }
+.case h3 { margin-bottom: 6px; }
+.case .q { background: var(--warn-pale); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.values div { border-left: 6px solid var(--sky); padding: 6px 12px; }
+.values b { font-family: var(--title); font-weight: 400; font-size: 21px; }
+.rule { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; align-items: start; }
+@media (max-width: 560px) { .rule { grid-template-columns: minmax(0, 1fr); } }
+.poster { background: var(--sky); color: #fff; border-radius: 24px; padding: 26px; }
+.poster h2 { color: #fff; }
+.poster ol { font-size: 20px; line-height: 1.5; padding-left: 1.3em; margin: 0; }
+.poster li { margin: 8px 0; }
+.poster .tag { display: inline-block; background: #fff; color: var(--sky-deep); border-radius: 999px; padding: 0 10px; font-size: 15px; font-weight: 700; margin-right: 6px; vertical-align: 2px; }
+.empty { opacity: .75; }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 3</span><h1>우리 반 AI 윤리 규칙 만들기</h1></div></header>
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">1</span>모둠 역할 나누기</h2>
+    <div class="roles">
+      <div><b>이끔이</b><br>순서대로 의견을 묻고 시간을 지켜요.</div>
+      <div><b>기록이</b><br>이 화면에 규칙을 입력해요.</div>
+      <div><b>발표이</b><br>우리 모둠 규칙을 반 친구들에게 소개해요.</div>
+      <div><b>칭찬이</b><br>좋은 의견에 칭찬과 질문을 해요.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>상황 카드 읽고 이야기 나누기</h2>
+    <p class="note">세 장 가운데 하나 이상을 골라 질문에 대해 모둠 친구들과 이야기해 보세요.</p>
+    <div class="cases">
+      <div class="case"><h3>자율주행차 AI</h3>
+        <p>맑은 낮의 어른 사진만 배운 AI가 밤길의 어린이를 늦게 알아보았어요.</p>
+        <div class="q">AI를 만드는 사람은 무엇을 꼭 확인해야 할까요?</div></div>
+      <div class="case"><h3>얼굴 인식 출입문</h3>
+        <p>학교 출입문 AI가 안경 쓴 친구와 모자 쓴 친구의 얼굴을 자주 못 알아봐서 문이 열리지 않아요.</p>
+        <div class="q">AI가 잘못 판단했을 때 어떻게 해결할 수 있어야 할까요?</div></div>
+      <div class="case"><h3>동영상 추천 AI</h3>
+        <p>게임 영상을 몇 번 봤더니 AI가 하루 종일 비슷한 영상만 추천해요.</p>
+        <div class="q">AI가 왜 그렇게 추천했는지 알 수 있어야 할까요?</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>가치를 골라 규칙 만들기</h2>
+    <div class="values">
+      <div><b>공정</b><br>모든 사람을 차별 없이 대해요.</div>
+      <div><b>안전</b><br>사람을 다치게 하지 않아요.</div>
+      <div><b>책임</b><br>문제가 생기면 사람이 책임지고 고쳐요.</div>
+      <div><b>설명</b><br>왜 그렇게 판단했는지 알려 줘요.</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="margin-bottom:12px">
+        <label for="team"><b>모둠 이름</b></label>
+        <input id="team" type="text" maxlength="14" placeholder="예: 3모둠" style="max-width:220px">
+      </div>
+      <div id="rules"></div>
+      <p class="note">문장 시작 도움: “AI를 가르칠 때는 …”, “AI가 잘 모를 때는 …”, “AI가 실수하면 …”, “AI는 … 을(를) 설명해야 한다.”</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>우리 모둠 규칙 포스터</h2>
+    <div class="poster" id="poster"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="copy">규칙 글로 복사하기</button>
+      <span id="msg" class="note"></span>
+    </div>
+    <p class="note">복사한 내용을 선생님이 안내한 학급 게시판에 붙여 넣고, 다른 모둠의 규칙에 댓글을 달아 보세요. 마지막에 반 전체가 투표해 <b>우리 반 AI 윤리 헌장</b>을 정해요.</p>
+  </section>
+</main>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const VALUES = ['공정', '안전', '책임', '설명'];
+  const KEY = 'aiep-ethics2-rules';
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const data = { team: saved.team || '', rules: saved.rules || [0, 1, 2].map(i => ({ v: VALUES[i], t: '' })) };
+  let done = false;
+
+  const team = document.getElementById('team');
+  const rulesBox = document.getElementById('rules');
+  const poster = document.getElementById('poster');
+  team.value = data.team;
+
+  rulesBox.innerHTML = data.rules.map((r, i) => `
+    <div class="rule">
+      <select id="v${i}" aria-label="규칙 ${i + 1}의 가치">${VALUES.map(v => `<option ${v === r.v ? 'selected' : ''}>${v}</option>`).join('')}</select>
+      <input id="t${i}" type="text" maxlength="70" placeholder="규칙 ${i + 1}" aria-label="규칙 ${i + 1}" value="${esc(r.t)}">
+    </div>`).join('');
+
+  function render() {
+    data.team = team.value.trim();
+    data.rules = data.rules.map((_, i) => ({ v: document.getElementById('v' + i).value, t: document.getElementById('t' + i).value.trim() }));
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch {}
+    const filled = data.rules.filter(r => r.t);
+    poster.innerHTML = `<h2>${esc(data.team || '우리 모둠')}의 AI 윤리 규칙</h2>` + (filled.length
+      ? `<ol>${filled.map(r => `<li><span class="tag">${esc(r.v)}</span>${esc(r.t)}</li>`).join('')}</ol>`
+      : '<p class="empty">위에 규칙을 적으면 여기에 포스터가 만들어져요.</p>');
+    if (!done && filled.length >= 3) {
+      done = true;
+      CMI5.note('http://adlnet.gov/expapi/verbs/responded', 'responded', {
+        response: filled.map(r => `[${r.v}] ${r.t}`).join(' / ')
+      });
+      CMI5.complete();
+    }
+  }
+  document.querySelector('main').addEventListener('input', render);
+  document.querySelector('main').addEventListener('change', render);
+  render();
+
+  document.getElementById('copy').addEventListener('click', async () => {
+    const msg = document.getElementById('msg');
+    const filled = data.rules.filter(r => r.t);
+    if (!filled.length) { msg.textContent = '규칙을 먼저 적어 주세요.'; return; }
+    const text = `${data.team || '우리 모둠'}의 AI 윤리 규칙\n` + filled.map((r, i) => `${i + 1}. [${r.v}] ${r.t}`).join('\n');
+    try { await navigator.clipboard.writeText(text); msg.textContent = '복사했어요! 학급 게시판에 붙여 넣으세요.'; msg.className = 'copied'; }
+    catch { msg.textContent = '복사가 안 되면 포스터를 보고 옮겨 적어 주세요.'; msg.className = 'note'; }
+  });
+}
+</script>
+</body>
+</html>

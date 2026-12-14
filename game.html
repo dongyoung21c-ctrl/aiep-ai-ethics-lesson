@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 자율주행차 훈련소</title>
+<link rel="stylesheet" href="common/style.css">
+<style>
+body { background: #f4f8ff; }
+.game { max-width: 980px; margin: 0 auto; padding: 14px 14px 40px; }
+.hud { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.hud .logo { font-family: var(--title); font-size: 26px; color: var(--sky-deep); }
+.dots { display: flex; gap: 6px; }
+.dots i { width: 34px; height: 8px; border-radius: 9px; background: #cfdcef; }
+.dots i.on { background: var(--sky); }
+.panel { background: #fff; border-radius: 22px; padding: 20px; box-shadow: 0 6px 0 #d6e3f5; }
+.panel h2 { color: var(--ink); }
+.scene { width: 100%; height: auto; display: block; border-radius: 16px; background: #8fd3ff; }
+.lead { font-size: 19px; }
+.say { background: var(--sky-pale); border-radius: 16px; padding: 14px 16px; margin: 12px 0; }
+.say b { color: var(--sky-deep); }
+.log { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 8px; margin: 14px 0; }
+.chip { border-radius: 12px; padding: 8px; font-size: 13px; line-height: 1.35; text-align: center; background: #eef1f6; color: var(--soft); }
+.chip b { display: block; font-size: 15px; }
+.chip.ok { background: var(--go-pale); color: #0b6b36; }
+.chip.bad { background: var(--warn-pale); color: #b42318; }
+.score { font-family: var(--title); font-size: 44px; line-height: 1; }
+.score.bad { color: var(--warn); }
+.score.ok { color: var(--go); }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; margin: 12px 0; }
+.album svg { width: 100%; height: auto; border-radius: 10px; display: block; }
+.opts { display: grid; gap: 10px; margin: 12px 0; }
+.opts button { text-align: left; background: #fff; color: var(--ink); border-color: var(--line); }
+.opts button:hover { background: var(--sky-pale); }
+.opts button.right { background: var(--go-pale); border-color: var(--go); }
+.opts button.wrong { background: var(--warn-pale); border-color: var(--warn); }
+.shop { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.shop .head { font-family: var(--title); text-align: center; font-size: 18px; padding: 4px; border-radius: 10px; color: #fff; }
+.shop .rowlabel { grid-column: 1 / -1; font-weight: 700; margin-top: 6px; }
+.pick { position: relative; padding: 0; background: #fff; border: 3px solid var(--line); border-radius: 14px; overflow: hidden; min-height: 0; }
+.pick:hover { background: #fff; border-color: var(--sky); }
+.pick svg { display: block; width: 100%; height: auto; }
+.pick .n { position: absolute; top: 6px; right: 6px; min-width: 30px; height: 30px; border-radius: 15px; background: var(--sky); color: #fff; font-size: 16px; display: grid; place-items: center; padding: 0 6px; }
+.pick .n:empty { display: none; }
+.pick.has { border-color: var(--sky); }
+.side { display: grid; gap: 14px; align-content: start; }
+.coins { font-family: var(--title); font-size: 26px; }
+.coins span { color: var(--warn); }
+.bars { display: grid; gap: 6px; }
+.bar { display: grid; grid-template-columns: 74px 1fr 28px; gap: 8px; align-items: center; font-size: 15px; }
+.bar .t { height: 16px; border-radius: 8px; background: #e7ecf3; overflow: hidden; }
+.bar .f { height: 100%; background: var(--sky); border-radius: 8px; transition: width .3s; }
+.bar .f.low { background: var(--warn); }
+.split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 18px; }
+.stk { display: none; }
+@media (max-width: 760px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .stk { display: flex; position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 2px solid var(--line); padding: 8px 0; margin-bottom: 10px; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .stk .coins { font-size: 22px; }
+}
+.vote { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: 12px 0; }
+.vote button { background: #fff; color: var(--ink); border-color: var(--line); }
+.vote button.on { background: var(--sky-pale); border-color: var(--sky); color: var(--sky-deep); }
+.cert { border: 6px double var(--sky); border-radius: 22px; padding: 26px 22px; text-align: center; background: linear-gradient(#fff, var(--sky-pale)); }
+.cert .stars { font-size: 40px; color: var(--sun); letter-spacing: 6px; -webkit-text-stroke: 1px #d9a400; }
+.cert .rule { font-family: var(--title); font-size: 24px; margin: 14px auto; max-width: 30em; }
+.car { transition: transform 1.1s cubic-bezier(.3,.7,.4,1); }
+.scanbox { transition: opacity .25s; }
+.flash { animation: flash .5s 2; }
+@keyframes flash { 50% { opacity: .2; } }
+.right-al { margin-left: auto; }
+</style>
+</head>
+<body>
+<div class="game">
+  <div class="hud">
+    <div class="logo">AI 자율주행차 훈련소</div>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+  </div>
+  <div id="app" class="panel" aria-live="polite">
+    <h2>불러오는 중…</h2>
+  </div>
+</div>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  /* ---------- 데이터 ---------- */
+  const TYPES = [
+    { id: 'adult', name: '어른' },
+    { id: 'child', name: '어린이' },
+    { id: 'wheel', name: '휠체어 이용자' },
+    { id: 'bike', name: '자전거 탄 사람' }
+  ];
+  const ENVS = [
+    { id: 'day', name: '맑은 낮', color: '#2f8cff' },
+    { id: 'night', name: '밤', color: '#27306b' },
+    { id: 'rain', name: '비 오는 날', color: '#6b7a8c' }
+  ];
+  const TNAME = Object.fromEntries(TYPES.map(t => [t.id, t.name]));
+  const ENAME = Object.fromEntries(ENVS.map(e => [e.id, e.name]));
+  const START_DATA = Array.from({ length: 8 }, () => ({ t: 'adult', e: 'day' }));
+  const BUDGET = 12;
+  const PASS = 70;
+  const NEED = 3; // 이만큼 배워야 충분히 알아봄
+  const TESTS = [
+    { t: 'adult', e: 'day' }, { t: 'child', e: 'day' }, { t: 'wheel', e: 'day' },
+    { t: 'bike', e: 'night' }, { t: 'adult', e: 'night' }, { t: 'child', e: 'rain' },
+    { t: 'wheel', e: 'rain' }, { t: 'adult', e: 'rain' }, { t: 'child', e: 'night' }
+  ];
+  const STEPS = ['intro', 'drive1', 'why', 'collect', 'drive2', 'think', 'cert'];
+
+  const S = {
+    picks: {},          // 'child-night' : 2
+    firstRun: null,
+    lastRun: null,
+    tries: 0,
+    vote: new Set(),
+    rule: '',
+    name: '',
+    fast: false
+  };
+
+  const $ = sel => document.querySelector(sel);
+  const app = $('#app');
+  const sleep = ms => new Promise(r => setTimeout(r, S.fast ? ms / 3 : ms));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- AI 모델(아주 단순한 흉내) ---------- */
+  function trainingSet() {
+    const extra = [];
+    for (const [k, n] of Object.entries(S.picks)) {
+      const [t, e] = k.split('-');
+      for (let i = 0; i < n; i++) extra.push({ t, e });
+    }
+    return [...START_DATA, ...extra];
+  }
+  function counts(data) {
+    const T = Object.fromEntries(TYPES.map(x => [x.id, 0]));
+    const E = Object.fromEntries(ENVS.map(x => [x.id, 0]));
+    data.forEach(d => { T[d.t]++; E[d.e]++; });
+    return { T, E };
+  }
+  function confidence(model, t, e) {
+    const s = 0.6 * Math.min(1, model.T[t] / NEED) + 0.4 * Math.min(1, model.E[e] / NEED);
+    return Math.round(s * 100);
+  }
+  const used = () => Object.values(S.picks).reduce((a, b) => a + b, 0);
+
+  /* ---------- 그림 ---------- */
+  const SKY = { day: '#8fd3ff', night: '#141a3a', rain: '#9eabba' };
+  const GROUND = { day: '#7cc46b', night: '#24402b', rain: '#5e8a63' };
+
+  function person(t, x, y, k = 1, dim = false) {
+    const op = dim ? ' opacity="0.45"' : '';
+    const skin = '#f2c29b';
+    if (t === 'adult') return `<g transform="translate(${x} ${y}) scale(${k})"${op}>
+      <line x1="-6" y1="-20" x2="-8" y2="0" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+      <line x1="6" y1="-20" x2="8" y2="0" stroke="#2b3a55" stroke-width="7" stroke-linecap="round"/>
+      <rect x="-12" y="-52" width="24" height="34" rx="9" fill="#e4572e"/>
+      <line x1="-11" y1="-46" x2="-18" y2="-26" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/>
+      <line x1="11" y1="-46" x2="18" y2="-26" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="0" cy="-64" r="11" fill="${skin}"/><path d="M-11 -66a11 11 0 0 1 22 0q-11 -6 -22 0z" fill="#3b2a20"/></g>`;
+    if (t === 'child') return `<g transform="translate(${x} ${y}) scale(${k})"${op}>
+      <line x1="-4" y1="-12" x2="-5" y2="0" stroke="#3156a3" stroke-width="6" stroke-linecap="round"/>
+      <line x1="4" y1="-12" x2="5" y2="0" stroke="#3156a3" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-9" y="-34" width="18" height="24" rx="8" fill="#ffb703"/>
+      <rect x="-12" y="-33" width="7" height="16" rx="3" fill="#e4572e"/>
+      <circle cx="0" cy="-44" r="10" fill="${skin}"/><path d="M-10 -46a10 10 0 0 1 20 0q-10 -5 -20 0z" fill="#3b2a20"/>
+      <circle cx="-10" cy="-48" r="3.5" fill="#3b2a20"/><circle cx="10" cy="-48" r="3.5" fill="#3b2a20"/></g>`;
+    if (t === 'wheel') return `<g transform="translate(${x} ${y}) scale(${k})"${op}>
+      <circle cx="-2" cy="-14" r="14" fill="none" stroke="#33384a" stroke-width="4"/>
+      <circle cx="-2" cy="-14" r="2.5" fill="#33384a"/>
+      <circle cx="16" cy="-4" r="4" fill="#33384a"/>
+      <path d="M-10 -30 L12 -30 L16 -8" fill="none" stroke="#7a8194" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-12 -30 L-12 -54" stroke="#7a8194" stroke-width="4" stroke-linecap="round"/>
+      <rect x="-8" y="-58" width="18" height="28" rx="8" fill="#2a9d8f"/>
+      <path d="M2 -33 L16 -33 L18 -14" fill="none" stroke="#2b3a55" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="2" cy="-68" r="10" fill="${skin}"/><path d="M-8 -70a10 10 0 0 1 20 0q-10 -5 -20 0z" fill="#222"/></g>`;
+    return `<g transform="translate(${x} ${y}) scale(${k})"${op}>
+      <circle cx="-18" cy="-12" r="12" fill="none" stroke="#33384a" stroke-width="4"/>
+      <circle cx="20" cy="-12" r="12" fill="none" stroke="#33384a" stroke-width="4"/>
+      <path d="M-18 -12 L-4 -32 L14 -32 L20 -12 M-4 -32 L2 -12 L14 -32" fill="none" stroke="#e4572e" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M-6 -48 L-2 -32 L4 -20" fill="none" stroke="#2b3a55" stroke-width="6" stroke-linecap="round"/>
+      <rect x="-12" y="-70" width="16" height="26" rx="7" transform="rotate(18 -4 -57)" fill="#6a4c93"/>
+      <path d="M2 -62 L14 -36" stroke="#6a4c93" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="4" cy="-78" r="10" fill="${skin}"/><path d="M-7 -80a11 11 0 0 1 22 0z" fill="#e4572e"/></g>`;
+  }
+
+  function weather(e, w, h, small = false) {
+    const cx = small ? 16 : w - 44, cy = small ? 15 : 34, r = small ? 9 : 18;
+    if (e === 'night') {
+      const st = Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 73) % w}" cy="${8 + (i * 37) % (h * 0.4)}" r="1.4" fill="#fff" opacity=".8"/>`).join('');
+      return st + `<circle cx="${cx}" cy="${cy}" r="${r * .8}" fill="#fdf3c4"/><circle cx="${cx + r * .35}" cy="${cy - r * .25}" r="${r * .72}" fill="${SKY.night}"/>`;
+    }
+    if (e === 'rain') {
+      const drops = Array.from({ length: 40 }, (_, i) => {
+        const x = (i * 47) % w, y = (i * 29) % h;
+        return `<line x1="${x}" y1="${y}" x2="${x - 4}" y2="${y + 12}" stroke="#e8f1fb" stroke-width="1.6" opacity=".75"/>`;
+      }).join('');
+      const k = small ? .4 : 1;
+      return `<ellipse cx="${70 * k}" cy="${26 * k}" rx="${46 * k}" ry="${16 * k}" fill="#c9d2dc"/><ellipse cx="${w - 90 * k}" cy="${34 * k}" rx="${56 * k}" ry="${18 * k}" fill="#c9d2dc"/>` + drops;
+    }
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd84a"/>`;
+  }
+
+  function thumb(t, e) {
+    return `<svg viewBox="0 0 120 84" role="img" aria-label="${TNAME[t]}, ${ENAME[e]}">
+      <rect width="120" height="84" fill="${SKY[e]}"/>
+      <rect y="66" width="120" height="18" fill="${GROUND[e]}"/>
+      ${weather(e, 120, 84, true)}
+      ${person(t, 62, 76, t === 'child' ? 0.95 : 0.8, e === 'night')}
+    </svg>`;
+  }
+
+  function sceneSVG(t, e) {
+    const W = 600, H = 300;
+    const night = e === 'night';
+    const stripes = Array.from({ length: 6 }, (_, i) => `<rect x="${400 + i * 22}" y="208" width="12" height="70" fill="#f4f4f4" opacity="${night ? .35 : .9}"/>`).join('');
+    const umbrella = e === 'rain' ? `<path d="M${450} ${t === 'child' ? 196 : 168} a34 22 0 0 1 68 0 z" fill="#ff5a4e"/><line x1="484" y1="${t === 'child' ? 196 : 168}" x2="484" y2="${t === 'child' ? 218 : 200}" stroke="#333" stroke-width="3"/>` : '';
+    return `<svg class="scene" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ENAME[e]}에 ${TNAME[t]}이(가) 횡단보도를 건너는 장면">
+      <rect width="${W}" height="${H}" fill="${SKY[e]}"/>
+      ${weather(e, W, H)}
+      <rect y="170" width="${W}" height="40" fill="${GROUND[e]}"/>
+      <rect y="205" width="${W}" height="95" fill="${night ? '#1f232b' : '#3a3f48'}"/>
+      <g>${Array.from({ length: 8 }, (_, i) => `<rect x="${i * 80 + 10}" y="250" width="40" height="6" rx="3" fill="#ffcf3f" opacity="${night ? .5 : 1}"/>`).join('')}</g>
+      ${stripes}
+      <g id="ped">${umbrella}${person(t, 484, 250, t === 'child' ? 1.25 : 1.1, night)}</g>
+      <g id="scan" class="scanbox" opacity="0"></g>
+      <g id="car" class="car" style="transform:translateX(-200px)">
+        ${night ? '<path d="M150 236 L330 210 L330 270 Z" fill="#fff6c2" opacity=".35"/>' : ''}
+        <rect x="20" y="214" width="130" height="38" rx="12" fill="#2f8cff"/>
+        <path d="M44 214 L62 188 L116 188 L134 214 Z" fill="#2f8cff"/>
+        <path d="M66 210 L74 194 L94 194 L94 210 Z M100 210 L100 194 L112 194 L124 210 Z" fill="#cfe7ff"/>
+        <rect x="140" y="222" width="10" height="10" rx="3" fill="#ffe680"/>
+        <circle cx="52" cy="254" r="14" fill="#1b1d22"/><circle cx="52" cy="254" r="5" fill="#c9ced8"/>
+        <circle cx="120" cy="254" r="14" fill="#1b1d22"/><circle cx="120" cy="254" r="5" fill="#c9ced8"/>
+        <rect x="76" y="178" width="26" height="10" rx="4" fill="#1b1d22"/><circle cx="89" cy="183" r="3" fill="#ff5a4e"/>
+      </g>
+      <g id="banner"></g>
+    </svg>`;
+  }
+
+  /* ---------- 공통 ---------- */
+  function dots(step) {
+    const i = STEPS.indexOf(step);
+    $('#dots').innerHTML = STEPS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
+  }
+  function show(step, html) {
+    dots(step);
+    app.innerHTML = html;
+    app.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    const h = app.querySelector('h2');
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  }
+
+  /* ---------- 1. 시작 ---------- */
+  function intro() {
+    show('intro', `
+      <h2>새로 만든 자율주행차 AI, 안전할까요?</h2>
+      ${sceneSVG('adult', 'day')}
+      <div class="say"><b>연구소장</b> 우리 연구소가 자율주행차 AI를 만들었어요. 카메라로 길을 건너는 사람을 알아보고 스스로 멈추는 AI예요.
+      도로에 나가기 전에 여러분이 <b>시험 운전</b>을 맡아 주세요. 사람을 <b>${PASS}% 이상</b> 확신하면 멈추고, 그보다 낮으면 늦게 멈춰요.</div>
+      <label for="nm"><b>훈련사 이름</b> (인증서에 들어가요)</label>
+      <div class="row" style="margin-top:6px">
+        <input id="nm" type="text" maxlength="12" placeholder="예: 3모둠 하늘" value="${esc(S.name)}" style="max-width:280px">
+        <button id="go">시험 운전 시작</button>
+      </div>`);
+    $('#go').addEventListener('click', () => { S.name = $('#nm').value.trim(); drive('drive1'); });
+  }
+
+  /* ---------- 2·5. 시험 운전 ---------- */
+  async function drive(step) {
+    const model = counts(trainingSet());
+    const first = step === 'drive1';
+    show(step, `
+      <div class="row"><h2 style="margin:0">${first ? '1차 시험 운전' : `${S.tries}차 재시험 운전`}</h2>
+        <label class="right-al note row" style="gap:6px"><input type="checkbox" id="fast" ${S.fast ? 'checked' : ''}> 빠르게 보기</label></div>
+      <p class="note">${first ? '연구소에서 처음 만든 AI예요. 장면 9개를 지나가요.' : '여러분이 고른 데이터로 다시 공부한 AI예요.'}</p>
+      <div id="stage"></div>
+      <div class="log" id="log"></div>
+      <div id="after"></div>`);
+    $('#fast').addEventListener('change', ev => { S.fast = ev.target.checked; });
+    const results = [];
+    for (let i = 0; i < TESTS.length; i++) {
+      const { t, e } = TESTS[i];
+      const c = confidence(model, t, e);
+      const ok = c >= PASS;
+      $('#stage').innerHTML = sceneSVG(t, e);
+      const car = $('#car'), scan = $('#scan'), banner = $('#banner');
+      await sleep(150);
+      car.style.transform = 'translateX(60px)';
+      await sleep(750);
+      scan.innerHTML = `<rect x="${t === 'bike' ? 440 : 452}" y="${t === 'child' ? 180 : 150}" width="${t === 'bike' ? 92 : 66}" height="${t === 'child' ? 78 : 106}" rx="8" fill="none" stroke="${ok ? '#18a957' : '#ff5a4e'}" stroke-width="4" stroke-dasharray="${ok ? '0' : '10 6'}"/>
+        <rect x="390" y="${t === 'child' ? 140 : 110}" width="186" height="32" rx="8" fill="${ok ? '#18a957' : '#ff5a4e'}"/>
+        <text x="483" y="${t === 'child' ? 162 : 132}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="Noto Sans KR, sans-serif">${ok ? `사람 ${c}%` : `잘 모르겠음 ${c}%`}</text>`;
+      scan.setAttribute('opacity', '1');
+      await sleep(400);
+      car.style.transform = ok ? 'translateX(150px)' : 'translateX(268px)';
+      await sleep(850);
+      banner.innerHTML = `<rect x="150" y="18" width="300" height="54" rx="14" fill="${ok ? '#18a957' : '#ff5a4e'}"/>
+        <text x="300" y="54" text-anchor="middle" font-size="26" fill="#fff" font-family="Jua, sans-serif">${ok ? '안전하게 멈춤' : '위험! 너무 늦게 멈춤'}</text>`;
+      if (!ok) banner.classList.add('flash');
+      results.push({ t, e, c, ok });
+      $('#log').insertAdjacentHTML('beforeend', `<div class="chip ${ok ? 'ok' : 'bad'}"><b>${ok ? '안전' : '위험'}</b>${TNAME[t]}<br>${ENAME[e]} · ${c}%</div>`);
+      await sleep(ok ? 600 : 900);
+    }
+    const safe = results.filter(r => r.ok).length;
+    if (first) S.firstRun = safe; else S.lastRun = safe;
+    const all = safe === TESTS.length;
+    $('#after').innerHTML = `
+      <div class="row" style="gap:16px;align-items:flex-end">
+        <div><div class="note">안전하게 멈춘 장면</div><div class="score ${all ? 'ok' : 'bad'}">${safe} / ${TESTS.length}</div></div>
+        <p style="margin:0;flex:1 1 260px">${first
+          ? '맑은 낮의 어른만 잘 알아보고, 다른 사람들은 잘 못 알아봤어요. 왜 그랬을까요?'
+          : all ? '모든 사람을 알아보고 안전하게 멈췄어요! 데이터를 골고루 모은 덕분이에요.'
+          : '아직 알아보지 못한 사람이 있어요. 빨간 칸을 보고 어떤 데이터가 부족한지 찾아보세요.'}</p>
+      </div>
+      <div class="row" style="margin-top:14px">
+        ${first ? '<button id="nx">AI가 공부한 사진 살펴보기</button>'
+          : all ? '<button id="nx">다음: 생각해 볼 문제</button><button class="ghost" id="re">데이터 다시 고르기</button>'
+          : '<button id="re">데이터 다시 고르기</button>'}
+      </div>`;
+    if (first) $('#nx').addEventListener('click', why);
+    else {
+      if (all) $('#nx').addEventListener('click', think);
+      $('#re').addEventListener('click', collect);
+    }
+  }
+
+  /* ---------- 3. 원인 찾기 ---------- */
+  function why() {
+    const opts = [
+      { t: '카메라가 고장 나서 사람이 안 보였어요.', ok: false, fb: '카메라는 맑은 낮의 어른을 잘 보았어요. 고장은 아니에요.' },
+      { t: 'AI가 공부한 사진이 모두 맑은 낮의 어른 사진뿐이라서 다른 사람은 잘 몰라요.', ok: true, fb: '정답! AI는 배운 데이터만큼만 알아봐요. 데이터가 한쪽으로 치우친 것을 <b>데이터 편향</b>이라고 해요.' },
+      { t: '어린이나 휠체어 이용자는 차를 조심해야 하니까 AI가 멈추지 않아도 돼요.', ok: false, fb: '모든 사람은 똑같이 안전하게 보호받아야 해요. AI도 마찬가지예요.' }
+    ];
+    show('why', `
+      <h2>AI가 공부한 사진첩</h2>
+      <p>연구소가 AI에게 보여 준 사진 ${START_DATA.length}장이에요.</p>
+      <div class="album">${START_DATA.map(d => thumb(d.t, d.e)).join('')}</div>
+      <h3>AI가 어린이, 휠체어 이용자, 밤길의 사람을 잘 못 알아본 까닭은 무엇일까요?</h3>
+      <div class="opts">${opts.map((o, i) => `<button data-i="${i}">${o.t}</button>`).join('')}</div>
+      <div id="fb"></div>`);
+    app.querySelectorAll('.opts button').forEach(b => b.addEventListener('click', () => {
+      const o = opts[+b.dataset.i];
+      b.classList.add(o.ok ? 'right' : 'wrong');
+      $('#fb').innerHTML = `<div class="say">${o.fb}</div>${o.ok ? '<button id="nx">데이터 모으러 가기</button>' : ''}`;
+      if (o.ok) {
+        app.querySelectorAll('.opts button').forEach(x => { x.disabled = true; });
+        $('#nx').addEventListener('click', collect);
+      }
+    }));
+  }
+
+  /* ---------- 4. 데이터 모으기 ---------- */
+  function collect() {
+    show('collect', `
+      <h2>데이터 수집: 사진 ${BUDGET}장을 골라 AI를 다시 가르쳐요</h2>
+      <p class="note">사진을 누르면 1장 추가, 오른쪽 아래 빼기 버튼을 누르면 1장 빠져요. 무엇을 골라야 모든 사람을 알아볼까요?</p>
+      <div class="stk"><div class="coins">남은 사진 <span id="left2"></span>장</div><button id="train2">AI 다시 학습시키기</button></div>
+      <div class="split">
+        <div class="shop" id="shop"></div>
+        <div class="side">
+          <div class="card">
+            <div class="coins">남은 사진 <span id="left">${BUDGET - used()}</span>장</div>
+            <p class="note" style="margin:0">처음부터 있던 사진: 맑은 낮의 어른 ${START_DATA.length}장</p>
+          </div>
+          <div class="card"><h3>사람 종류별 사진 수</h3><div class="bars" id="tb"></div></div>
+          <div class="card"><h3>날씨·시간별 사진 수</h3><div class="bars" id="eb"></div></div>
+          <div class="row"><button id="train">AI 다시 학습시키기</button><button class="ghost" id="reset">처음부터 고르기</button></div>
+        </div>
+      </div>`);
+    const shop = $('#shop');
+    shop.innerHTML = ENVS.map(e => `<div class="head" style="background:${e.color}">${e.name}</div>`).join('') +
+      TYPES.map(t => `<div class="rowlabel">${t.name}</div>` + ENVS.map(e => {
+        const k = `${t.id}-${e.id}`;
+        return `<div style="position:relative"><button class="pick" data-k="${k}" aria-label="${t.name}, ${e.name} 사진 추가">${thumb(t.id, e.id)}<span class="n"></span></button>
+          <button class="ghost minus" data-k="${k}" aria-label="${t.name}, ${e.name} 사진 빼기" style="position:absolute;right:6px;bottom:6px;min-height:32px;padding:2px 10px;font-size:15px">빼기</button></div>`;
+      }).join('')).join('');
+    shop.addEventListener('click', ev => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      const k = b.dataset.k;
+      if (b.classList.contains('minus')) {
+        if (S.picks[k]) S.picks[k]--;
+      } else if (used() < BUDGET) {
+        S.picks[k] = (S.picks[k] || 0) + 1;
+      }
+      update();
+    });
+    shop.addEventListener('contextmenu', ev => {
+      const b = ev.target.closest('.pick');
+      if (!b) return;
+      ev.preventDefault();
+      if (S.picks[b.dataset.k]) S.picks[b.dataset.k]--;
+      update();
+    });
+    $('#reset').addEventListener('click', () => { S.picks = {}; update(); });
+    $('#train').addEventListener('click', train);
+    $('#train2').addEventListener('click', train);
+    update();
+  }
+
+  function update() {
+    const left = BUDGET - used();
+    $('#left').textContent = left;
+    $('#left2').textContent = left;
+    app.querySelectorAll('.pick').forEach(b => {
+      const n = S.picks[b.dataset.k] || 0;
+      b.querySelector('.n').textContent = n || '';
+      b.classList.toggle('has', n > 0);
+    });
+    app.querySelectorAll('.minus').forEach(b => { b.hidden = !S.picks[b.dataset.k]; });
+    const { T, E } = counts(trainingSet());
+    const max = Math.max(...Object.values(T), ...Object.values(E), NEED);
+    const bar = (name, n) => `<div class="bar"><span>${name}</span><div class="t"><div class="f ${n < NEED ? 'low' : ''}" style="width:${n / max * 100}%"></div></div><b>${n}</b></div>`;
+    $('#tb').innerHTML = TYPES.map(t => bar(t.name.replace(' 이용자', '').replace(' 탄 사람', ''), T[t.id])).join('');
+    $('#eb').innerHTML = ENVS.map(e => bar(e.name, E[e.id])).join('');
+    $('#train').disabled = $('#train2').disabled = used() === 0;
+  }
+
+  async function train() {
+    S.tries++;
+    app.innerHTML = `<h2>AI가 공부하는 중…</h2><div class="bars"><div class="bar"><span>학습</span><div class="t"><div class="f" id="pg" style="width:0%"></div></div><b id="pc">0</b></div></div>
+      <p class="note">사진 ${trainingSet().length}장을 살펴보며 사람의 모습을 익히고 있어요.</p>`;
+    for (let p = 0; p <= 100; p += 10) {
+      $('#pg').style.width = p + '%';
+      $('#pc').textContent = p;
+      await sleep(90);
+    }
+    drive('drive2');
+  }
+
+  /* ---------- 6. 생각해 보기 ---------- */
+  function think() {
+    const choices = ['AI를 만든 회사', '데이터를 모은 사람', '자동차에 탄 사람', 'AI 자신', '법과 규칙을 만드는 사람들'];
+    show('think', `
+      <h2>생각해 볼 문제</h2>
+      <div class="say">AI가 사람을 알아보지 못해 사고가 난다면, <b>책임은 누구에게</b> 있을까요? 여러 개 골라도 돼요. 정답은 없어요. 모둠 토의 때 까닭을 이야기해 봐요.</div>
+      <div class="vote" id="vote">${choices.map(c => `<button data-c="${c}" class="${S.vote.has(c) ? 'on' : ''}" aria-pressed="${S.vote.has(c)}">${c}</button>`).join('')}</div>
+      <h3>AI를 만드는 사람들에게 꼭 지켜 달라고 할 규칙 한 가지</h3>
+      <p class="note">예: AI를 가르칠 때는 여러 사람의 사진을 골고루 모아야 한다.</p>
+      <textarea id="rule" maxlength="80" placeholder="AI를 만들 때는 …">${esc(S.rule)}</textarea>
+      <div class="row" style="margin-top:12px"><button id="nx">인증서 받기</button><span class="note" id="msg"></span></div>`);
+    $('#vote').addEventListener('click', ev => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      const c = b.dataset.c;
+      if (S.vote.has(c)) S.vote.delete(c); else S.vote.add(c);
+      b.classList.toggle('on');
+      b.setAttribute('aria-pressed', S.vote.has(c));
+    });
+    $('#nx').addEventListener('click', () => {
+      S.rule = $('#rule').value.trim();
+      if (S.rule.length < 5) { $('#msg').textContent = '규칙을 한 문장으로 적어 주세요.'; $('#rule').focus(); return; }
+      cert();
+    });
+  }
+
+  /* ---------- 7. 인증서 ---------- */
+  function cert() {
+    const stars = S.tries <= 1 ? 3 : S.tries === 2 ? 2 : 1;
+    const { T, E } = counts(trainingSet());
+    show('cert', `
+      <div class="cert">
+        <div class="note">AI 자율주행차 훈련소</div>
+        <h2>AI 훈련사 인증서</h2>
+        <div class="stars" aria-label="별 ${stars}개">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+        <p><b>${esc(S.name || '이름 없는 훈련사')}</b> 훈련사는 치우친 데이터를 찾아내고, 사진을 골고루 모아 AI가 모든 사람을 알아보도록 가르쳤습니다.</p>
+        <p class="note">1차 시험 ${S.firstRun}/9 → 최종 시험 ${S.lastRun}/9 · 재학습 ${S.tries}번</p>
+        <div class="rule">“${esc(S.rule)}”</div>
+        <p class="note">책임이 있다고 고른 사람: ${S.vote.size ? [...S.vote].map(esc).join(', ') : '고르지 않음'}</p>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="cp">내 규칙 복사하기</button>
+        <button class="ghost" id="again">처음부터 다시 하기</button>
+        <span id="cpm" class="note"></span>
+      </div>
+      <p class="note">인증서 화면을 캡처하거나 규칙을 복사해 모둠 토의 활동에 가져가세요.</p>`);
+    $('#cp').addEventListener('click', async () => {
+      const text = `[AI 훈련사 ${S.name || ''}] ${S.rule}`;
+      try { await navigator.clipboard.writeText(text); $('#cpm').textContent = '복사했어요!'; $('#cpm').className = 'copied'; }
+      catch { $('#cpm').textContent = '복사가 안 되면 직접 옮겨 적어 주세요.'; }
+    });
+    $('#again').addEventListener('click', () => {
+      Object.assign(S, { picks: {}, firstRun: null, lastRun: null, tries: 0, vote: new Set() });
+      intro();
+    });
+    CMI5.note('http://adlnet.gov/expapi/verbs/responded', 'responded', {
+      response: S.rule,
+      score: { raw: S.lastRun, min: 0, max: TESTS.length },
+      extensions: {
+        'https://aiep.gbe.kr/xapi/ext/game': {
+          firstRun: S.firstRun, lastRun: S.lastRun, retrain: S.tries, stars,
+          typeCounts: T, envCounts: E, responsibility: [...S.vote]
+        }
+      }
+    });
+    CMI5.complete();
+  }
+
+  intro();
+}
+</script>
+</body>
+</html>

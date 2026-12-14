@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI의 기준은 누가 정할까?</title>
+<link rel="stylesheet" href="common/style.css">
+<style>
+body { background: var(--sky); }
+.deck { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; height: calc(100vh - 76px); min-height: 460px; scrollbar-width: none; }
+.deck::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; display: grid; place-items: center; padding: 22px; }
+.sheet { background: #fff; border-radius: 26px; width: min(100%, 980px); min-height: min(100%, 560px); padding: clamp(20px, 4vw, 44px); display: grid; align-content: center; gap: 14px; }
+.big { font-size: clamp(19px, 2.6vw, 24px); }
+.kicker { font-family: var(--title); color: var(--sky-deep); font-size: 22px; }
+.goal { display: grid; grid-template-columns: 48px 1fr; gap: 14px; align-items: center; font-size: clamp(18px, 2.4vw, 22px); }
+.goal b { font-family: var(--title); font-size: 26px; color: #fff; background: var(--sky); border-radius: 50%; width: 48px; height: 48px; display: grid; place-items: center; font-weight: 400; }
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.flow div { border-radius: 18px; padding: 16px; background: var(--sky-pale); }
+.flow div b { font-family: var(--title); font-weight: 400; font-size: 22px; display: block; color: var(--sky-deep); }
+.flow div.hot { background: var(--warn-pale); }
+.flow div.hot b { color: #c2261b; }
+.ask { font-family: var(--title); font-size: clamp(26px, 4.6vw, 42px); color: var(--ink); }
+.pics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; align-items: center; }
+.pics svg { width: 100%; height: auto; }
+.nav { height: 76px; display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff; }
+.nav button { background: #fff; color: var(--sky-deep); }
+.nav button:hover { background: var(--sky-pale); }
+.nav span { font-family: var(--title); font-size: 20px; min-width: 70px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="deck" id="deck" tabindex="0" aria-label="도입 슬라이드">
+
+  <section class="slide"><div class="sheet">
+    <div class="kicker">AI 윤리 · 2차시</div>
+    <h1>AI의 기준은 누가 정할까?</h1>
+    <p class="big">지난 시간 모럴머신에서 자율주행차의 선택을 직접 골라 보았어요. 오늘은 AI가 <b>무엇을 보고 배우는지</b>, 그리고 우리가 AI에게 <b>어떤 규칙</b>을 줘야 하는지 알아봐요.</p>
+    <svg viewBox="0 0 600 150" role="img" aria-label="도로 위 자율주행차와 횡단보도">
+      <rect width="600" height="150" rx="18" fill="#e8f2ff"/>
+      <rect y="96" width="600" height="54" fill="#3a3f48"/>
+      <g fill="#ffcf3f"><rect x="20" y="121" width="40" height="5" rx="2"/><rect x="100" y="121" width="40" height="5" rx="2"/><rect x="180" y="121" width="40" height="5" rx="2"/><rect x="260" y="121" width="40" height="5" rx="2"/></g>
+      <g fill="#fff"><rect x="380" y="98" width="12" height="50"/><rect x="402" y="98" width="12" height="50"/><rect x="424" y="98" width="12" height="50"/><rect x="446" y="98" width="12" height="50"/><rect x="468" y="98" width="12" height="50"/></g>
+      <rect x="140" y="92" width="130" height="36" rx="12" fill="#2f8cff"/><path d="M164 92 L182 66 L236 66 L254 92 Z" fill="#2f8cff"/>
+      <circle cx="172" cy="130" r="13" fill="#1b1d22"/><circle cx="240" cy="130" r="13" fill="#1b1d22"/>
+      <rect x="196" y="56" width="26" height="10" rx="4" fill="#1b1d22"/><circle cx="209" cy="61" r="3" fill="#ff5a4e"/>
+      <circle cx="530" cy="40" r="18" fill="#ffd84a"/>
+    </svg>
+  </div></section>
+
+  <section class="slide"><div class="sheet">
+    <div class="kicker">오늘의 학습 목표</div>
+    <div class="goal"><b>1</b><span>AI가 <b>배운 데이터</b>에 따라 다르게 판단한다는 것을 설명할 수 있다.</span></div>
+    <div class="goal"><b>2</b><span>모두에게 공정하고 안전한 AI를 위한 <b>윤리 규칙</b>을 모둠과 함께 만들 수 있다.</span></div>
+  </div></section>
+
+  <section class="slide"><div class="sheet">
+    <div class="kicker">지난 시간 돌아보기 · 모럴머신</div>
+    <p class="ask">같은 상황에서 친구들의 선택이 모두 같았나요?</p>
+    <p class="big">사고를 피할 수 없을 때 누구를 보호할지 고르는 문제에서 우리 반의 생각은 서로 달랐어요. 사람마다 중요하게 여기는 <b>기준(가치)</b>이 다르기 때문이에요.</p>
+    <label for="memo" class="note">내가 가장 고민했던 장면과 그 까닭을 한 줄로 적어 보세요. (이 기기에만 저장돼요)</label>
+    <textarea id="memo" maxlength="120" placeholder="나는 … 장면에서 … 때문에 고민했다."></textarea>
+  </div></section>
+
+  <section class="slide"><div class="sheet">
+    <div class="kicker">오늘의 질문</div>
+    <p class="ask">AI는 스스로 기준을 만들까요?</p>
+    <div class="pics">
+      <svg viewBox="0 0 300 170" role="img" aria-label="사진 여러 장이 AI 두뇌로 들어가는 그림">
+        <rect x="10" y="30" width="70" height="56" rx="8" fill="#8fd3ff"/><rect x="24" y="44" width="70" height="56" rx="8" fill="#ffcf3f"/><rect x="38" y="58" width="70" height="56" rx="8" fill="#2f8cff"/>
+        <path d="M118 86 L170 86" stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/><path d="M160 74 L174 86 L160 98" fill="none" stroke="#1b1d22" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="186" y="40" width="96" height="92" rx="26" fill="#1863c9"/><circle cx="216" cy="80" r="8" fill="#fff"/><circle cx="252" cy="80" r="8" fill="#fff"/><rect x="214" y="102" width="40" height="8" rx="4" fill="#fff"/>
+        <text x="60" y="150" text-anchor="middle" font-size="16" font-family="Noto Sans KR, sans-serif">사람이 준 데이터</text>
+        <text x="234" y="150" text-anchor="middle" font-size="16" font-family="Noto Sans KR, sans-serif">AI의 판단</text>
+      </svg>
+      <p class="big">AI는 사람이 모아 준 <b>데이터</b>를 보고 배워요. 그래서 데이터가 한쪽으로 치우치면 AI의 판단도 한쪽으로 치우쳐요. 이것을 <b>데이터 편향</b>이라고 해요.</p>
+    </div>
+  </div></section>
+
+  <section class="slide"><div class="sheet">
+    <div class="kicker">데이터 편향, 예를 들면</div>
+    <div class="pics">
+      <svg viewBox="0 0 300 160" role="img" aria-label="빨간 사과 사진만 배운 AI가 초록 사과를 보고 모르겠다고 답하는 그림">
+        <g><circle cx="40" cy="50" r="22" fill="#e63946"/><circle cx="96" cy="50" r="22" fill="#e63946"/><circle cx="40" cy="106" r="22" fill="#e63946"/><circle cx="96" cy="106" r="22" fill="#e63946"/></g>
+        <path d="M140 80 L176 80" stroke="#1b1d22" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="232" cy="80" r="30" fill="#7bc043"/><path d="M232 50 q6 -14 16 -16" stroke="#5b3a1a" stroke-width="4" fill="none"/>
+        <rect x="190" y="122" width="86" height="28" rx="8" fill="#ff5a4e"/><text x="233" y="142" text-anchor="middle" font-size="15" fill="#fff" font-family="Noto Sans KR, sans-serif">사과 아님?</text>
+      </svg>
+      <p class="big">빨간 사과 사진만 배운 AI는 초록 사과를 보면 사과인지 모를 수 있어요.<br><br>그렇다면 <b>자율주행차 AI</b>가 한쪽으로 치우친 사진만 배운다면 어떤 일이 생길까요?</p>
+    </div>
+  </div></section>
+
+  <section class="slide"><div class="sheet">
+    <div class="kicker">오늘의 활동 순서</div>
+    <div class="flow">
+      <div class="hot"><b>게임</b>AI 자율주행차 훈련소: 치우친 AI를 고쳐요 (15분)</div>
+      <div><b>모둠 토의</b>우리 반 AI 윤리 규칙 만들기 (12분)</div>
+      <div><b>정리 퀴즈</b>오늘 배운 내용 확인하기 (5분)</div>
+    </div>
+    <p class="big">준비가 되었으면 수업꾸러미의 다음 활동 <b>「AI 자율주행차 훈련소」</b>를 열어 주세요.</p>
+  </div></section>
+
+</div>
+<nav class="nav" aria-label="슬라이드 이동">
+  <button id="prev" aria-label="이전 슬라이드">이전</button>
+  <span id="pos">1 / 6</span>
+  <button id="next" aria-label="다음 슬라이드">다음</button>
+</nav>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const deck = document.getElementById('deck');
+  const slides = [...deck.children];
+  const pos = document.getElementById('pos');
+  const memo = document.getElementById('memo');
+  let idx = 0;
+  let moving = false;
+  const label = () => {
+    pos.textContent = `${idx + 1} / ${slides.length}`;
+    if (idx === slides.length - 1) CMI5.complete();
+  };
+  const go = i => {
+    idx = Math.max(0, Math.min(slides.length - 1, i));
+    moving = true;
+    label();
+    deck.scrollTo({ left: idx * deck.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  const sync = () => {
+    if (moving) {
+      if (Math.abs(deck.scrollLeft - idx * deck.clientWidth) < 4) moving = false;
+      return;
+    }
+    idx = Math.round(deck.scrollLeft / deck.clientWidth);
+    label();
+  };
+  document.getElementById('prev').addEventListener('click', () => go(idx - 1));
+  document.getElementById('next').addEventListener('click', () => go(idx + 1));
+  deck.addEventListener('pointerdown', () => { moving = false; });
+  deck.addEventListener('wheel', () => { moving = false; }, { passive: true });
+  deck.addEventListener('scroll', () => { clearTimeout(deck.t); deck.t = setTimeout(sync, 150); });
+  addEventListener('keydown', e => {
+    if (e.target === memo) return;
+    if (e.key === 'ArrowRight') go(idx + 1);
+    if (e.key === 'ArrowLeft') go(idx - 1);
+  });
+  try { memo.value = localStorage.getItem('aiep-ethics2-memo') || ''; } catch {}
+  memo.addEventListener('input', () => { try { localStorage.setItem('aiep-ethics2-memo', memo.value); } catch {} });
+}
+</script>
+</body>
+</html>

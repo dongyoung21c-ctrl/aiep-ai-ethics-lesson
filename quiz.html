@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리 퀴즈: AI와 데이터 편향</title>
+<link rel="stylesheet" href="common/style.css">
+<style>
+.q { margin: 18px 0; }
+.q h3 { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 19px; line-height: 1.45; }
+.q h3 b { font-family: var(--title); font-weight: 400; color: var(--sky-deep); font-size: 22px; margin-right: 6px; }
+.opts { display: grid; gap: 8px; }
+.opts button { text-align: left; background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; }
+.opts button:hover:not(:disabled) { background: var(--sky-pale); }
+.opts button.right { background: var(--go-pale); border-color: var(--go); font-weight: 700; }
+.opts button.wrong { background: var(--warn-pale); border-color: var(--warn); }
+.opts button:disabled { opacity: 1; cursor: default; }
+.fb { margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: var(--sky-pale); }
+.result { text-align: center; padding: 26px; border-radius: 22px; background: var(--sky); color: #fff; }
+.result .big { font-family: var(--title); font-size: 64px; line-height: 1; }
+.result h2 { color: #fff; }
+.prog { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; margin: 6px 0 4px; }
+.prog i { display: block; height: 100%; background: var(--sky); width: 0; transition: width .3s; }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 4</span><h1>정리 퀴즈: AI와 데이터 편향</h1></div></header>
+<main class="wrap">
+  <p class="note" id="status">5문제 중 0문제 풀었어요.</p>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <div id="list"></div>
+  <div id="result"></div>
+</main>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const QUIZ = [
+    { q: 'AI가 판단하는 방법을 배우는 데 가장 중요한 재료는 무엇일까요?',
+      o: ['AI가 스스로 떠올린 생각', '사람이 모아 준 데이터', '컴퓨터의 화면 크기'], a: 1,
+      e: 'AI는 사람이 모아 준 데이터를 보고 배워요. 그래서 데이터를 모으는 사람의 책임이 커요.' },
+    { q: '맑은 낮의 어른 사진만 배운 자율주행차 AI에게 생길 수 있는 문제는?',
+      o: ['밤길이나 어린이를 잘 알아보지 못한다.', '어떤 사람이든 똑같이 잘 알아본다.', '운전을 더 빨리 하게 된다.'], a: 0,
+      e: '배운 적 없는 모습은 잘 알아보지 못해요. 게임에서 직접 확인했죠?' },
+    { q: '데이터가 한쪽으로 치우쳐서 AI가 공정하지 않게 판단하는 것을 무엇이라고 할까요?',
+      o: ['데이터 저장', '데이터 편향', '데이터 압축'], a: 1,
+      e: '데이터 편향이라고 해요. 편향을 줄이려면 데이터를 골고루 모아야 해요.' },
+    { q: 'AI 편향을 줄이는 방법으로 알맞지 <u>않은</u> 것은?',
+      o: ['여러 상황과 여러 사람의 데이터를 골고루 모은다.', 'AI를 쓰기 전에 다양한 상황에서 시험해 본다.', 'AI가 계산한 결과니까 사람이 따로 확인하지 않는다.'], a: 2,
+      e: 'AI도 실수할 수 있어요. 사람이 결과를 확인하고 책임지는 것이 중요해요.' },
+    { q: '모럴머신에서 친구들의 선택이 서로 달랐던 것과 관련 깊은 생각은?',
+      o: ['AI에게 줄 기준은 여러 사람이 함께 이야기해서 정해야 한다.', '가장 똑똑한 한 사람이 혼자 정하면 된다.', 'AI는 기준이 없어도 언제나 옳은 답을 고른다.'], a: 0,
+      e: '사람마다 가치가 다르기 때문에, AI의 규칙은 여러 사람의 의견을 모아 함께 정해야 해요.' }
+  ];
+  const PASS = 4;
+  const answers = Array(QUIZ.length).fill(null);
+  const list = document.getElementById('list');
+
+  list.innerHTML = QUIZ.map((x, i) => `
+    <div class="q card" id="q${i}">
+      <h3><b>Q${i + 1}</b>${x.q}</h3>
+      <div class="opts">${x.o.map((o, j) => `<button data-q="${i}" data-o="${j}">${j + 1}. ${o}</button>`).join('')}</div>
+      <div class="fb" hidden></div>
+    </div>`).join('');
+
+  list.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const i = +b.dataset.q, j = +b.dataset.o;
+    if (answers[i] !== null) return;
+    answers[i] = j;
+    const box = document.getElementById('q' + i);
+    const ok = j === QUIZ[i].a;
+    box.querySelectorAll('button').forEach((x, k) => {
+      x.disabled = true;
+      if (k === QUIZ[i].a) x.classList.add('right');
+      else if (k === j) x.classList.add('wrong');
+    });
+    const fb = box.querySelector('.fb');
+    fb.hidden = false;
+    fb.innerHTML = `<b>${ok ? '정답이에요!' : '아쉬워요.'}</b> ${QUIZ[i].e}`;
+    progress();
+  });
+
+  function progress() {
+    const n = answers.filter(a => a !== null).length;
+    document.getElementById('status').textContent = `${QUIZ.length}문제 중 ${n}문제 풀었어요.`;
+    document.getElementById('bar').style.width = (n / QUIZ.length * 100) + '%';
+    if (n < QUIZ.length) {
+      const next = answers.indexOf(null);
+      if (next >= 0 && answers.filter(a => a !== null).length) document.getElementById('q' + next).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    const score = answers.filter((a, i) => a === QUIZ[i].a).length;
+    const pass = score >= PASS;
+    document.getElementById('result').innerHTML = `
+      <div class="result">
+        <div class="big">${score} / ${QUIZ.length}</div>
+        <h2>${pass ? '오늘의 AI 윤리 박사!' : '한 번 더 살펴봐요'}</h2>
+        <p>${pass ? 'AI는 데이터로 배우고, 그 데이터와 규칙은 사람이 책임져야 한다는 것을 잘 알고 있어요.' : '틀린 문제의 설명을 다시 읽고, 게임에서 본 장면을 떠올려 보세요.'}</p>
+        <button class="ghost" id="retry">다시 풀기</button>
+      </div>`;
+    document.getElementById('retry').addEventListener('click', () => location.reload());
+    document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+    CMI5.score(score, QUIZ.length, pass).then(() => CMI5.complete());
+  }
+}
+</script>
+</body>
+</html>
