@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>편리함과 사생활, 어디까지 괜찮을까? | AI 윤리 4차시</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/activity.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 3</span><h1>편리함과 사생활, 어디까지 괜찮을까?</h1></div></header>
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">1</span>모둠 역할 나누기</h2>
+    <div class="roles">
+      <div><b>이끔이</b><br>순서대로 의견을 묻고 시간을 지켜요.</div>
+      <div><b>기록이</b><br>이 화면에 투표와 까닭을 입력해요.</div>
+      <div><b>발표이</b><br>우리 모둠 약속을 반 친구들에게 소개해요.</div>
+      <div><b>칭찬이</b><br>좋은 의견에 칭찬과 질문을 해요.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>상황 카드: 찬성할까, 반대할까?</h2>
+    <p class="note">AI는 우리 생활을 편리하고 안전하게 해 주지만, 그만큼 우리에 대한 정보를 많이 모아요. 카드마다 모둠의 생각을 고르고 까닭을 적어 보세요. 정답은 없어요. <b>편리함</b>과 <b>사생활</b>을 함께 따져 보는 것이 중요해요.</p>
+    <div class="cases">
+      <div class="case" data-id="cctv"><h3>교실 AI 카메라</h3>
+        <p>학교가 교실에 AI 카메라를 달아 다툼이나 위험한 행동을 자동으로 찾아내겠다고 해요. 대신 모든 학생의 얼굴과 행동이 하루 종일 기록돼요.</p>
+        <div class="ask2">안전해지는 것과 늘 누군가 지켜보는 것, 무엇이 더 중요할까?</div></div>
+      <div class="case" data-id="speaker"><h3>우리 집 AI 스피커</h3>
+        <p>AI 스피커는 "헤이"라고 부르면 대답하려고 늘 귀를 기울이고 있어요. 가끔 부르지 않았는데도 대화를 녹음한 일이 있었대요.</p>
+        <div class="ask2">AI 스피커를 쓸 때 우리 가족이 정해야 할 규칙은?</div></div>
+      <div class="case" data-id="photo"><h3>단체 사진 올리기</h3>
+        <p>현장 체험학습 단체 사진을 AI 앱으로 꾸며서 SNS에 올리려고 해요. 사진 속 친구들에게는 아직 물어보지 않았어요.</p>
+        <div class="ask2">친구 얼굴이 나온 사진을 올리기 전에 무엇을 해야 할까?</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>가치를 골라 개인정보 지킴 약속 만들기</h2>
+    <div class="values">
+      <div><b>최소</b><br>꼭 필요한 정보만 알려 줘요.</div>
+      <div><b>허락</b><br>다른 사람의 정보는 허락을 받고 써요.</div>
+      <div><b>보안</b><br>비밀번호는 아무에게도 알려 주지 않아요.</div>
+      <div><b>확인</b><br>앱이 어떤 정보를 모으는지 어른과 함께 살펴봐요.</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="margin-bottom:12px">
+        <label for="team"><b>모둠 이름</b></label>
+        <input id="team" type="text" maxlength="14" placeholder="예: 3모둠" style="max-width:220px">
+      </div>
+      <div id="rules"></div>
+      <p class="note">문장 시작 도움: “AI에게 질문할 때는 …”, “친구 사진을 올리기 전에는 …”, “새 앱을 설치할 때는 …”, “비밀번호는 …”</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>우리 모둠 약속 포스터</h2>
+    <div class="poster" id="poster"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="copy">약속과 투표 결과 복사하기</button>
+      <span id="msg" class="note"></span>
+    </div>
+    <p class="note">복사한 내용을 학급 게시판에 붙여 넣어요. 집에 가서 가족과 함께 <b>우리 집 AI 기기</b>(스피커, 휴대폰, 태블릿)의 개인정보 설정을 살펴보는 것도 좋아요.</p>
+  </section>
+</main>
+<script src="common/cmi5.js"></script>
+<script src="common/rules.js"></script>
+<script>
+{
+  const summary = initVotes({ key: 'aiep-ethics4-votes', labels: ['찬성 / 괜찮아요', '반대 / 조심해요'] });
+  initRules({
+    key: 'aiep-ethics4-rules',
+    values: ['최소', '허락', '보안', '확인'],
+    heading: '개인정보 지킴 약속',
+    extra: () => '\n[상황 카드 투표]\n' + summary()
+  });
+}
+</script>
+</body>
+</html>

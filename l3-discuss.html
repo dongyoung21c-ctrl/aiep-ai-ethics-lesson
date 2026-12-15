@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>딥페이크, 장난일까? · 생성형 AI 사용 약속 | AI 윤리 3차시</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/activity.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 3</span><h1>딥페이크, 장난일까? · 생성형 AI 사용 약속</h1></div></header>
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">1</span>모둠 역할 나누기</h2>
+    <div class="roles">
+      <div><b>이끔이</b><br>순서대로 의견을 묻고 시간을 지켜요.</div>
+      <div><b>기록이</b><br>이 화면에 투표와 까닭을 입력해요.</div>
+      <div><b>발표이</b><br>우리 모둠 약속을 반 친구들에게 소개해요.</div>
+      <div><b>칭찬이</b><br>좋은 의견에 칭찬과 질문을 해요.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>상황 카드: 괜찮을까, 안 될까?</h2>
+    <p class="note">카드마다 모둠의 생각을 고르고, 그렇게 생각한 까닭을 한 줄로 적어 보세요. 의견이 갈리면 서로의 까닭을 들어 보고 다시 정해도 좋아요.</p>
+    <div class="cases">
+      <div class="case" data-id="face"><h3>친구 얼굴로 웃긴 영상</h3>
+        <p>민수가 AI 앱으로 친구 얼굴을 우스꽝스러운 춤 영상에 합성했어요. "그냥 장난이야"라며 반 단체 대화방에 올리려고 해요.</p>
+        <div class="ask2">친구가 허락하지 않았다면? 영상이 다른 곳으로 퍼진다면?</div></div>
+      <div class="case" data-id="essay"><h3>AI가 쓴 독후감</h3>
+        <p>서연이는 책을 읽지 않고 AI에게 독후감을 써 달라고 해서 그대로 숙제로 냈어요.</p>
+        <div class="ask2">AI를 숙제에 쓸 때 지켜야 할 선은 어디까지일까?</div></div>
+      <div class="case" data-id="poster"><h3>AI 그림으로 만든 포스터</h3>
+        <p>지호는 환경 캠페인 포스터에 AI로 만든 그림을 넣고, 아래에 "AI로 만든 그림"이라고 표시했어요.</p>
+        <div class="ask2">AI로 만든 것을 표시하는 일은 왜 중요할까?</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>가치를 골라 생성형 AI 사용 약속 만들기</h2>
+    <div class="values">
+      <div><b>정직</b><br>AI로 만든 것은 AI로 만들었다고 밝혀요.</div>
+      <div><b>존중</b><br>다른 사람의 얼굴·목소리·작품을 함부로 쓰지 않아요.</div>
+      <div><b>확인</b><br>AI의 답을 그대로 믿지 않고 다른 자료와 비교해요.</div>
+      <div><b>안전</b><br>AI로 누군가를 속이거나 놀리지 않아요.</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="margin-bottom:12px">
+        <label for="team"><b>모둠 이름</b></label>
+        <input id="team" type="text" maxlength="14" placeholder="예: 3모둠" style="max-width:220px">
+      </div>
+      <div id="rules"></div>
+      <p class="note">문장 시작 도움: “AI로 만든 그림이나 글은 …”, “친구의 얼굴이나 목소리를 …”, “AI가 알려 준 내용은 …”, “숙제에 AI를 쓸 때는 …”</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>우리 모둠 약속 포스터</h2>
+    <div class="poster" id="poster"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="copy">약속과 투표 결과 복사하기</button>
+      <span id="msg" class="note"></span>
+    </div>
+    <p class="note">복사한 내용을 학급 게시판에 붙여 넣고, 다른 모둠의 약속에 댓글을 달아 보세요. 지난 시간에 만든 <b>AI 윤리 규칙</b>과 합쳐 우리 반 헌장을 키워 가요.</p>
+  </section>
+</main>
+<script src="common/cmi5.js"></script>
+<script src="common/rules.js"></script>
+<script>
+{
+  const summary = initVotes({ key: 'aiep-ethics3-votes', labels: ['괜찮아요', '안 돼요'] });
+  initRules({
+    key: 'aiep-ethics3-rules',
+    values: ['정직', '존중', '확인', '안전'],
+    heading: '생성형 AI 사용 약속',
+    extra: () => '\n[상황 카드 투표]\n' + summary()
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[게임] AI 윤리 골든벨 | AI 윤리 5차시</title>
+<link rel="stylesheet" href="common/style.css">
+<style>
+body { background: #1b2a4a; }
+.band { background: #12203d; }
+main.wrap { color: #fff; }
+.card { color: var(--ink); }
+.top { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-family: var(--title); font-size: 22px; margin-bottom: 10px; }
+.combo { color: var(--sun); }
+.timer { height: 14px; background: #ffffff33; border-radius: 7px; overflow: hidden; margin-bottom: 18px; }
+.timer i { display: block; height: 100%; width: 100%; background: var(--sun); }
+.board { background: #fff; color: var(--ink); border-radius: 26px; padding: clamp(20px, 4vw, 40px); text-align: center; border: 6px solid var(--sun); }
+.board .tag { font-family: var(--title); color: var(--sky-deep); font-size: 20px; }
+.board .qq { font-family: var(--title); font-size: clamp(24px, 4.4vw, 38px); line-height: 1.3; margin: 10px 0 0; }
+.ox { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+.ox button { font-family: var(--title); font-weight: 400; font-size: clamp(54px, 12vw, 96px); min-height: 130px; border-radius: 26px; line-height: 1; }
+.ox .o { background: var(--sky); }
+.ox .x { background: var(--warn); }
+.ox button.pick { box-shadow: 0 0 0 6px var(--sun); }
+.res { margin-top: 16px; padding: 16px; border-radius: 18px; background: #fff; color: var(--ink); }
+.res.good { border: 4px solid var(--go); }
+.res.bad { border: 4px solid var(--warn); }
+.res b { font-family: var(--title); font-weight: 400; font-size: 26px; }
+.bell { width: 110px; height: auto; }
+.ring { animation: ring .25s ease-in-out 6 alternate; transform-origin: 50% 10%; }
+@keyframes ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.end { text-align: center; }
+.end .big { font-family: var(--title); font-size: clamp(44px, 9vw, 72px); color: var(--sky-deep); line-height: 1.1; }
+.wrongs { text-align: left; display: grid; gap: 8px; margin-top: 14px; }
+.wrongs div { border-left: 6px solid var(--warn); padding: 6px 12px; background: var(--warn-pale); border-radius: 8px; }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 2 · 게임</span><h1>AI 윤리 골든벨</h1></div></header>
+<main class="wrap">
+  <section id="start" class="card" style="text-align:center">
+    <svg class="bell" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 C28 10 22 34 22 52 L14 72 H86 L78 52 C78 34 72 10 50 10 Z" fill="#ffcf3f" stroke="#b37800" stroke-width="3"/><circle cx="50" cy="80" r="8" fill="#b37800"/><rect x="45" y="2" width="10" height="10" rx="4" fill="#b37800"/></svg>
+    <h2>AI 윤리 골든벨에 도전!</h2>
+    <p>1~4차시에 배운 내용으로 <b>OX 문제 12개</b>가 나와요. 문제마다 <b>15초</b> 안에 O 또는 X를 골라요.<br>빨리 맞힐수록 점수가 높고, 연속으로 맞히면 <b>콤보</b>가 쌓여요. 키보드 <b>O</b> / <b>X</b> 키도 쓸 수 있어요.</p>
+    <button id="go">골든벨 시작!</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="top"><span id="count">문제 1 / 12</span><span class="combo" id="combo"></span><span id="pts">0점</span></div>
+    <div class="timer" aria-hidden="true"><i id="time"></i></div>
+    <div class="board">
+      <div class="tag" id="tag"></div>
+      <p class="qq" id="qq" aria-live="polite"></p>
+    </div>
+    <div class="ox" id="ox">
+      <button class="o" data-v="1" aria-label="O, 맞아요">O</button>
+      <button class="x" data-v="0" aria-label="X, 틀려요">X</button>
+    </div>
+    <div id="res"></div>
+  </section>
+
+  <section id="end" class="card end" hidden></section>
+</main>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const QS = [
+    { t: '1차시 · 모럴머신', q: '모럴머신에서 친구들의 선택이 서로 달랐던 까닭은 사람마다 중요하게 여기는 가치가 다르기 때문이다.', a: 1, e: '맞아요. 그래서 AI의 기준은 여러 사람이 함께 이야기해서 정해야 해요.' },
+    { t: '1차시 · 모럴머신', q: '자율주행차 AI가 사고를 내면, AI가 스스로 책임을 지므로 사람은 책임이 없다.', a: 0, e: 'AI를 만들고 쓰는 사람에게 책임이 있어요. AI는 책임을 질 수 없어요.' },
+    { t: '2차시 · 데이터 편향', q: 'AI는 사람이 모아 준 데이터를 보고 배운다.', a: 1, e: '맞아요. 그래서 데이터를 모으는 사람의 책임이 커요.' },
+    { t: '2차시 · 데이터 편향', q: '맑은 낮 사진만 배운 자율주행차 AI도 밤길의 어린이를 똑같이 잘 알아본다.', a: 0, e: '배운 적 없는 모습은 잘 못 알아봐요. 데이터는 골고루 모아야 해요.' },
+    { t: '2차시 · 데이터 편향', q: 'AI 편향을 줄이려면 여러 상황과 여러 사람의 데이터를 골고루 모아야 한다.', a: 1, e: '맞아요. 그리고 쓰기 전에 다양한 상황에서 시험해 봐야 해요.' },
+    { t: '3차시 · 가짜 정보', q: 'AI 챗봇이 자신 있는 말투로 대답했다면 그 내용은 언제나 사실이다.', a: 0, e: 'AI는 그럴듯하게 틀린 답을 지어낼 수 있어요. 꼭 다른 자료와 비교해요.' },
+    { t: '3차시 · 가짜 정보', q: '정보를 확인할 때는 출처, 날짜, 다른 곳과 비교, AI 표시를 살펴본다.', a: 1, e: '맞아요. 팩트체크 탐정의 4가지 도구예요.' },
+    { t: '3차시 · 가짜 정보', q: '친구 얼굴로 AI 합성 영상을 만드는 것은 장난이니까 허락 없이 해도 괜찮다.', a: 0, e: '허락 없이 남의 얼굴을 쓰면 상처를 주고 잘못된 일이 될 수 있어요.' },
+    { t: '3차시 · 가짜 정보', q: 'AI로 만든 그림을 포스터에 넣었다면 "AI로 만든 그림"이라고 표시하는 것이 좋다.', a: 1, e: '맞아요. 정직하게 밝히는 것이 생성형 AI 사용 약속이에요.' },
+    { t: '4차시 · 개인정보', q: '내가 좋아하는 동물은 개인정보이므로 AI에게 절대 말하면 안 된다.', a: 0, e: '좋아하는 동물만으로는 누구인지 알 수 없어요. 개인정보가 아니에요.' },
+    { t: '4차시 · 개인정보', q: 'AI에게 한 말은 회사의 컴퓨터에 저장되거나 AI를 가르치는 데 쓰일 수 있다.', a: 1, e: '맞아요. 그래서 처음부터 개인정보를 말하지 않는 것이 가장 안전해요.' },
+    { t: '4차시 · 개인정보', q: '게임 속 AI가 레벨을 올려 준다며 비밀번호를 물어보면 알려 줘도 된다.', a: 0, e: '비밀번호는 누구에게도, AI에게도 알려 주면 안 돼요.' }
+  ];
+  const LIMIT = 15;
+  const PASS = 9;
+  const $ = id => document.getElementById(id);
+  let i = 0, pts = 0, right = 0, combo = 0, best = 0, left = LIMIT, tick = null, locked = false;
+  const wrongs = [];
+  let audio = null;
+
+  const beep = (f, d, when = 0) => {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; o.type = 'triangle';
+      g.gain.setValueAtTime(.18, audio.currentTime + when);
+      g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + when + d);
+      o.connect(g).connect(audio.destination);
+      o.start(audio.currentTime + when); o.stop(audio.currentTime + when + d);
+    } catch (e) { /* sound not available */ }
+  };
+
+  function show() {
+    const x = QS[i];
+    locked = false;
+    left = LIMIT;
+    $('count').textContent = `문제 ${i + 1} / ${QS.length}`;
+    $('tag').textContent = x.t;
+    $('qq').textContent = x.q;
+    $('res').innerHTML = '';
+    $('ox').querySelectorAll('button').forEach(b => { b.disabled = false; b.classList.remove('pick'); });
+    $('time').style.width = '100%';
+    clearInterval(tick);
+    const t0 = performance.now();
+    tick = setInterval(() => {
+      left = Math.max(0, LIMIT - (performance.now() - t0) / 1000);
+      $('time').style.width = (left / LIMIT * 100) + '%';
+      if (left <= 0) answer(null);
+    }, 100);
+  }
+
+  function answer(v) {
+    if (locked) return;
+    locked = true;
+    clearInterval(tick);
+    const x = QS[i];
+    const ok = v === x.a;
+    $('ox').querySelectorAll('button').forEach(b => { b.disabled = true; if (v !== null && +b.dataset.v === v) b.classList.add('pick'); });
+    if (ok) {
+      right++; combo++; best = Math.max(best, combo);
+      const gain = 100 + Math.round(left * 10) + (combo >= 3 ? 50 : 0);
+      pts += gain;
+      beep(660, .15); beep(880, .2, .12);
+      $('res').innerHTML = `<div class="res good"><b>정답! +${gain}점</b>${combo >= 3 ? ` <span>(${combo}연속 콤보 보너스!)</span>` : ''}<p style="margin:6px 0 12px">${x.e}</p><button id="nx">${i < QS.length - 1 ? '다음 문제' : '결과 보기'}</button></div>`;
+    } else {
+      combo = 0;
+      wrongs.push(x);
+      beep(220, .3);
+      $('res').innerHTML = `<div class="res bad"><b>${v === null ? '시간 초과!' : '아쉬워요!'}</b> 정답은 <b>${x.a ? 'O' : 'X'}</b><p style="margin:6px 0 12px">${x.e}</p><button id="nx">${i < QS.length - 1 ? '다음 문제' : '결과 보기'}</button></div>`;
+    }
+    $('combo').textContent = combo >= 2 ? `${combo}연속!` : '';
+    $('pts').textContent = `${pts}점`;
+    $('nx').focus();
+  }
+
+  $('ox').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(+b.dataset.v); });
+  $('res').addEventListener('click', e => {
+    if (e.target.id !== 'nx') return;
+    if (i < QS.length - 1) { i++; show(); return; }
+    finish();
+  });
+  addEventListener('keydown', e => {
+    if ($('play').hidden || locked) return;
+    const k = e.key.toLowerCase();
+    if (k === 'o') answer(1);
+    if (k === 'x') answer(0);
+  });
+
+  function finish() {
+    $('play').hidden = true;
+    const pass = right >= PASS;
+    const all = right === QS.length;
+    if (all) [523, 659, 784, 1047].forEach((f, n) => beep(f, .3, n * .15));
+    $('end').hidden = false;
+    $('end').innerHTML = `
+      <svg class="bell ${all ? 'ring' : ''}" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 10 C28 10 22 34 22 52 L14 72 H86 L78 52 C78 34 72 10 50 10 Z" fill="#ffcf3f" stroke="#b37800" stroke-width="3"/><circle cx="50" cy="80" r="8" fill="#b37800"/><rect x="45" y="2" width="10" height="10" rx="4" fill="#b37800"/></svg>
+      <div class="big">${all ? '골든벨을 울렸어요!' : pass ? 'AI 윤리 박사!' : '조금만 더!'}</div>
+      <h2>${QS.length}문제 중 ${right}문제 정답 · ${pts}점</h2>
+      <p>가장 긴 콤보: <b>${best}연속</b></p>
+      ${wrongs.length ? `<div class="wrongs"><b>다시 보면 좋은 내용</b>${wrongs.map(x => `<div><small>${x.t}</small><br>${x.e}</div>`).join('')}</div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="again">다시 도전</button></div>`;
+    $('again').addEventListener('click', () => location.reload());
+    if (window.CMI5) {
+      CMI5.note('http://adlnet.gov/expapi/verbs/responded', '골든벨 결과', { score: { raw: right, min: 0, max: QS.length }, extensions: { 'https://aiep.gbe.kr/xapi/points': pts, 'https://aiep.gbe.kr/xapi/best-combo': best } });
+      CMI5.score(right, QS.length, pass).then(() => CMI5.complete());
+    }
+  }
+
+  $('go').addEventListener('click', () => { $('start').hidden = true; $('play').hidden = false; show(); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+/* Group-activity page styles shared by 3~5차시 */
+main section { margin: 26px 0; }
+.num { font-family: var(--title); background: var(--sky); color: #fff; border-radius: 50%; width: 40px; height: 40px; display: inline-grid; place-items: center; margin-right: 8px; font-size: 22px; }
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
+.roles div { background: var(--sky-pale); border-radius: 14px; padding: 12px 14px; }
+.roles b { font-family: var(--title); font-weight: 400; font-size: 20px; color: var(--sky-deep); }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
+.case { border-radius: 18px; padding: 18px; background: #fff; border: 2px solid var(--line); }
+.case h3 { margin-bottom: 6px; }
+.case .ask2 { background: var(--warn-pale); border-radius: 10px; padding: 8px 12px; margin-top: 10px; }
+.vote { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.vote button { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; padding: 8px; }
+.vote button.on { border-color: var(--sky); background: var(--sky-pale); font-weight: 700; }
+.case textarea { margin-top: 8px; min-height: 64px; }
+.values { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 10px; }
+.values div { border-left: 6px solid var(--sky); padding: 6px 12px; }
+.values b { font-family: var(--title); font-weight: 400; font-size: 21px; }
+.rule { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 10px; margin-bottom: 10px; align-items: start; }
+@media (max-width: 560px) { .rule { grid-template-columns: minmax(0, 1fr); } }
+.poster { background: var(--sky); color: #fff; border-radius: 24px; padding: 26px; }
+.poster h2 { color: #fff; }
+.poster ol { font-size: 20px; line-height: 1.5; padding-left: 1.3em; margin: 0; }
+.poster li { margin: 8px 0; }
+.poster .tag { display: inline-block; background: #fff; color: var(--sky-deep); border-radius: 999px; padding: 0 10px; font-size: 15px; font-weight: 700; margin-right: 6px; vertical-align: 2px; }
+.empty { opacity: .75; }

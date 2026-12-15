@@ -3,37 +3,88 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI의 기준은 누가 정할까? | AI 윤리 2차시</title>
+<title>AI와 함께 사는 법 | AI 윤리 수업꾸러미</title>
 <link rel="stylesheet" href="common/style.css">
 <style>
 body { background: var(--sky); }
 main.wrap { padding: 28px 18px 48px; }
-.hero { color: #fff; margin-bottom: 22px; }
+.hero { color: #fff; margin-bottom: 18px; }
 .hero h1 { color: #fff; }
-.list { display: grid; gap: 14px; }
-.item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; background: #fff; border-radius: 20px; padding: 16px 18px; text-decoration: none; color: var(--ink); }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.tabs a { font-family: var(--title); font-size: 20px; color: #fff; text-decoration: none; border: 2px solid #fff; border-radius: 999px; padding: 4px 16px; }
+.tabs a:hover { background: #ffffff33; }
+.lesson { margin: 0 0 30px; scroll-margin-top: 16px; }
+.lesson > h2 { color: #fff; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.lesson > h2 small { font-family: 'Noto Sans KR', sans-serif; font-size: 16px; opacity: .9; }
+.list { display: grid; gap: 12px; }
+.item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 16px; align-items: center; background: #fff; border-radius: 20px; padding: 14px 18px; text-decoration: none; color: var(--ink); }
 .item:hover { box-shadow: 0 0 0 4px var(--sun); }
-.item b { font-family: var(--title); font-weight: 400; font-size: 34px; color: #fff; background: var(--sky); width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; }
+.item b { font-family: var(--title); font-weight: 400; font-size: 30px; color: #fff; background: var(--sky); width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; }
 .item.hot b { background: var(--warn); }
-.item h2 { font-size: 24px; margin: 0 0 2px; }
+.item h3 { font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 20px; margin: 0 0 2px; }
 .item p { margin: 0; color: var(--soft); font-size: 15px; }
 .item span { font-weight: 700; color: var(--sky-deep); white-space: nowrap; }
-@media (max-width: 520px) { .item { grid-template-columns: 52px minmax(0, 1fr); } .item b { width: 52px; height: 52px; font-size: 28px; } .item span { display: none; } }
+.item.past { background: #ffffffcc; }
+.item.past b { background: var(--soft); }
+@media (max-width: 520px) { .item { grid-template-columns: 52px minmax(0, 1fr); } .item b { width: 52px; height: 52px; font-size: 24px; } .item span { display: none; } }
 </style>
 </head>
 <body>
 <main class="wrap">
   <div class="hero">
-    <p style="font-family:var(--title);font-size:22px;margin:0">AI 윤리 · 2차시 (40분)</p>
-    <h1>AI의 기준은 누가 정할까?</h1>
-    <p>지난 시간 모럴머신에 이어, AI가 배우는 데이터와 우리가 AI에게 줄 규칙을 생각해 봐요.</p>
+    <p style="font-family:var(--title);font-size:22px;margin:0">AI 윤리 수업꾸러미 · 5~6학년 도덕 · 4차시(2~5차시)</p>
+    <h1>AI와 함께 사는 법</h1>
+    <p>모럴머신으로 시작한 AI 윤리 수업을 이어 가요. 데이터 편향, 가짜 정보, 개인정보를 게임으로 배우고, 마지막에는 캠페인으로 다른 사람에게 알려요.</p>
   </div>
-  <div class="list">
-    <a class="item" href="intro.html"><b>1</b><div><h2>지난 시간 돌아보기와 오늘의 질문</h2><p>도입 슬라이드 · 5분</p></div><span>열기</span></a>
-    <a class="item hot" href="game.html"><b>2</b><div><h2>[게임] AI 자율주행차 훈련소</h2><p>치우친 데이터를 찾아 AI를 다시 가르쳐요 · 15분</p></div><span>열기</span></a>
-    <a class="item" href="discuss.html"><b>3</b><div><h2>모둠 토의: 우리 반 AI 윤리 규칙 만들기</h2><p>상황 카드와 규칙 포스터 · 12분</p></div><span>열기</span></a>
-    <a class="item" href="quiz.html"><b>4</b><div><h2>정리 퀴즈: AI와 데이터 편향</h2><p>5문항 · 5분</p></div><span>열기</span></a>
-  </div>
+  <nav class="tabs" aria-label="차시 바로가기">
+    <a href="#l2">2차시 · 데이터 편향</a><a href="#l3">3차시 · 가짜 정보</a><a href="#l4">4차시 · 개인정보</a><a href="#l5">5차시 · 캠페인</a>
+  </nav>
+
+  <section class="lesson">
+    <div class="list">
+      <a class="item past" href="https://www.moralmachine.net/hl/kr" target="_blank" rel="noopener"><b>1</b><div><h3>지난 시간: 모럴머신 (1차시)</h3><p>유튜브 양방향 퀴즈와 모럴머신으로 자율주행차의 선택을 고민했어요 · 외부 사이트</p></div><span>열기</span></a>
+    </div>
+  </section>
+
+  <section class="lesson" id="l2">
+    <h2>2차시 · AI의 기준은 누가 정할까? <small>데이터 편향 · 40분</small></h2>
+    <div class="list">
+      <a class="item" href="intro.html"><b>1</b><div><h3>지난 시간 돌아보기와 오늘의 질문</h3><p>도입 슬라이드 · 5분</p></div><span>열기</span></a>
+      <a class="item hot" href="game.html"><b>2</b><div><h3>[게임] AI 자율주행차 훈련소</h3><p>치우친 데이터를 찾아 AI를 다시 가르쳐요 · 15분</p></div><span>열기</span></a>
+      <a class="item" href="discuss.html"><b>3</b><div><h3>모둠 토의: 우리 반 AI 윤리 규칙 만들기</h3><p>상황 카드와 규칙 포스터 · 12분</p></div><span>열기</span></a>
+      <a class="item" href="quiz.html"><b>4</b><div><h3>정리 퀴즈: AI와 데이터 편향</h3><p>5문항 · 5분</p></div><span>열기</span></a>
+    </div>
+  </section>
+
+  <section class="lesson" id="l3">
+    <h2>3차시 · 진짜일까, AI가 만들었을까? <small>생성형 AI와 가짜 정보 · 40분</small></h2>
+    <div class="list">
+      <a class="item" href="l3-intro.html"><b>1</b><div><h3>생성형 AI와 정보 탐정의 4가지 도구</h3><p>도입 슬라이드 · 6분</p></div><span>열기</span></a>
+      <a class="item hot" href="l3-game.html"><b>2</b><div><h3>[게임] 팩트체크 탐정단</h3><p>단서를 모아 8개의 소식이 진짜인지 판정해요 · 15분</p></div><span>열기</span></a>
+      <a class="item" href="l3-discuss.html"><b>3</b><div><h3>모둠 토의: 딥페이크, 장난일까?</h3><p>상황 카드 투표와 생성형 AI 사용 약속 · 12분</p></div><span>열기</span></a>
+      <a class="item" href="l3-quiz.html"><b>4</b><div><h3>정리 퀴즈: 생성형 AI와 가짜 정보</h3><p>5문항 · 5분</p></div><span>열기</span></a>
+    </div>
+  </section>
+
+  <section class="lesson" id="l4">
+    <h2>4차시 · AI에게 말해도 될까? <small>개인정보와 AI · 40분</small></h2>
+    <div class="list">
+      <a class="item" href="l4-intro.html"><b>1</b><div><h3>개인정보란 무엇일까?</h3><p>도입 슬라이드 · 6분</p></div><span>열기</span></a>
+      <a class="item hot" href="l4-game.html"><b>2</b><div><h3>[게임] 개인정보 지키미</h3><p>AI 챗봇에게 보내는 메시지 속 개인정보를 가려요 · 15분</p></div><span>열기</span></a>
+      <a class="item" href="l4-discuss.html"><b>3</b><div><h3>모둠 토의: 편리함과 사생활</h3><p>AI 카메라·AI 스피커·단체 사진 · 개인정보 지킴 약속 · 12분</p></div><span>열기</span></a>
+      <a class="item" href="l4-quiz.html"><b>4</b><div><h3>정리 퀴즈: 개인정보와 AI</h3><p>5문항 · 5분</p></div><span>열기</span></a>
+    </div>
+  </section>
+
+  <section class="lesson" id="l5">
+    <h2>5차시 · AI 윤리 지킴이 캠페인 <small>총정리와 캠페인 · 40분</small></h2>
+    <div class="list">
+      <a class="item" href="l5-intro.html"><b>1</b><div><h3>우리가 걸어온 길과 캠페인 안내</h3><p>도입 슬라이드 · 5분</p></div><span>열기</span></a>
+      <a class="item hot" href="l5-game.html"><b>2</b><div><h3>[게임] AI 윤리 골든벨</h3><p>1~4차시 OX 총정리 12문제 · 8분</p></div><span>열기</span></a>
+      <a class="item" href="l5-campaign.html"><b>3</b><div><h3>AI 윤리 캠페인 만들기</h3><p>표어·포스터 만들고 캔바·미리캔버스·브루로 꾸미기 · 20분</p></div><span>열기</span></a>
+      <a class="item" href="l5-reflect.html"><b>4</b><div><h3>돌아보기와 AI 윤리 지킴이 수료증</h3><p>자기 평가와 다짐 · 7분</p></div><span>열기</span></a>
+    </div>
+  </section>
 </main>
 </body>
 </html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리 퀴즈: 생성형 AI와 가짜 정보 | AI 윤리 3차시</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/deck.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 4</span><h1>정리 퀴즈: 생성형 AI와 가짜 정보</h1></div></header>
+<main class="wrap">
+  <p class="note" id="status"></p>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <div id="list"></div>
+  <div id="result"></div>
+</main>
+<script src="common/cmi5.js"></script>
+<script src="common/quiz.js"></script>
+<script>
+runQuiz({
+  pass: 4,
+  passTitle: '오늘의 팩트체크 박사!',
+  passText: 'AI가 만든 정보도 확인하고, AI를 정직하고 바르게 쓰는 방법을 잘 알고 있어요.',
+  failText: '틀린 문제의 설명을 다시 읽고, 탐정 도구 4가지를 떠올려 보세요.',
+  items: [
+    { q: '글, 그림, 목소리 등을 새로 만들어 내는 AI를 무엇이라고 할까요?',
+      o: ['생성형 AI', '자율주행 AI', '계산기 AI'], a: 0,
+      e: '새로운 글·그림·소리 등을 만들어 내는 AI를 생성형 AI라고 해요.' },
+    { q: 'AI 챗봇이 자신 있게 알려 준 역사 내용을 숙제에 쓰려고 해요. 가장 알맞은 행동은?',
+      o: ['AI는 똑똑하니까 그대로 쓴다.', '교과서나 믿을 만한 자료와 비교해 확인한 뒤 쓴다.', '친구에게도 똑같이 보내 준다.'], a: 1,
+      e: 'AI는 그럴듯하지만 틀린 답을 지어낼 수 있어요. 꼭 다른 자료와 비교해요.' },
+    { q: '정보가 믿을 만한지 확인하는 방법이 <u>아닌</u> 것은?',
+      o: ['누가 만들었는지(출처) 살핀다.', '언제 만들었는지(날짜) 살핀다.', '좋아요 수가 많으면 무조건 믿는다.'], a: 2,
+      e: '좋아요가 많다고 사실인 것은 아니에요. 출처·날짜·비교·AI 표시를 살펴요.' },
+    { q: '실제 사람의 얼굴이나 목소리를 AI로 흉내 내어 진짜처럼 만든 영상을 무엇이라고 할까요?',
+      o: ['딥페이크', '빅데이터', '알고리즘'], a: 0,
+      e: '딥페이크는 사람을 속이거나 다치게 하는 데 쓰일 수 있어 특히 조심해야 해요.' },
+    { q: '친구 얼굴로 AI 합성 영상을 만들어 단체 대화방에 올리는 일에 대한 생각으로 알맞은 것은?',
+      o: ['장난이니까 괜찮다.', '친구의 허락 없이 얼굴을 쓰면 친구에게 상처를 주고 잘못된 일이 될 수 있다.', 'AI가 만들었으니 나에게는 책임이 없다.'], a: 1,
+      e: '다른 사람의 얼굴과 목소리는 그 사람의 것이에요. AI를 써도 만든 사람에게 책임이 있어요.' }
+  ]
+});
+</script>
+</body>
+</html>

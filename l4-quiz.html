@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리 퀴즈: 개인정보와 AI | AI 윤리 4차시</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/deck.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 4</span><h1>정리 퀴즈: 개인정보와 AI</h1></div></header>
+<main class="wrap">
+  <p class="note" id="status"></p>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <div id="list"></div>
+  <div id="result"></div>
+</main>
+<script src="common/cmi5.js"></script>
+<script src="common/quiz.js"></script>
+<script>
+runQuiz({
+  pass: 4,
+  passTitle: '오늘의 개인정보 지키미!',
+  passText: 'AI를 편리하게 쓰면서도 나와 친구의 개인정보를 지키는 방법을 잘 알고 있어요.',
+  failText: '틀린 문제의 설명을 다시 읽고, 게임에서 가렸던 낱말들을 떠올려 보세요.',
+  items: [
+    { q: '다음 중 개인정보가 <u>아닌</u> 것은?',
+      o: ['우리 집 주소', '내 휴대폰 번호', '내가 좋아하는 동물'], a: 2,
+      e: '좋아하는 동물만으로는 누구인지 알 수 없어요. 주소와 전화번호는 나를 찾아올 수 있는 개인정보예요.' },
+    { q: 'AI 챗봇에게 수학 문제를 물어볼 때 가장 알맞은 방법은?',
+      o: ['내 이름과 학교를 먼저 소개하고 물어본다.', '개인정보 없이 궁금한 문제만 물어본다.', '선생님 전화번호도 같이 알려 준다.'], a: 1,
+      e: '질문에 필요 없는 개인정보는 빼고 물어봐도 AI는 충분히 도와줄 수 있어요.' },
+    { q: 'AI에게 말한 내용에 대한 설명으로 알맞은 것은?',
+      o: ['대화가 끝나면 무조건 바로 사라진다.', '회사의 컴퓨터에 저장되거나 AI를 가르치는 데이터로 쓰일 수 있다.', '나만 볼 수 있으니 아무 말이나 해도 된다.'], a: 1,
+      e: 'AI 대화는 저장될 수 있어요. 그래서 처음부터 개인정보를 말하지 않는 것이 가장 안전해요.' },
+    { q: '게임 속 AI 친구가 "레벨을 올려 줄 테니 비밀번호를 알려 줘"라고 해요. 어떻게 해야 할까요?',
+      o: ['레벨이 오르니 알려 준다.', '절대 알려 주지 않고, 부모님이나 선생님께 말씀드린다.', '친구 비밀번호를 대신 알려 준다.'], a: 1,
+      e: '비밀번호는 누구에게도, AI에게도 알려 주면 안 돼요. 이상한 요청은 어른께 알려요.' },
+    { q: '친구 얼굴이 나온 사진을 AI 앱으로 꾸며 SNS에 올리기 전에 꼭 해야 할 일은?',
+      o: ['친구에게 올려도 되는지 허락을 받는다.', '사진을 더 멋지게 꾸민다.', '친구 이름도 함께 적는다.'], a: 0,
+      e: '친구의 얼굴도 친구의 개인정보예요. 허락 없이 올리면 친구에게 상처가 될 수 있어요.' }
+  ]
+});
+</script>
+</body>
+</html>

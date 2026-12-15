@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[게임] 팩트체크 탐정단 | AI 윤리 3차시</title>
+<link rel="stylesheet" href="common/style.css">
+<style>
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.top .stat { font-family: var(--title); font-size: 22px; }
+.board { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
+.post { border: 3px solid var(--ink); border-radius: 22px; padding: 16px; background: #fff; }
+.post .who { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.post .who svg { width: 44px; height: 44px; flex: none; }
+.post .who b { display: block; }
+.post .who small { color: var(--soft); }
+.post .body { font-size: 19px; line-height: 1.55; margin-bottom: 10px; }
+.post .media svg { width: 100%; height: auto; border-radius: 14px; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tools button { background: #fff; color: var(--sky-deep); border-color: var(--sky); text-align: left; }
+.tools button.open { background: var(--sky-pale); }
+.clues { display: grid; gap: 8px; margin: 12px 0; }
+.clue { background: var(--sky-pale); border-radius: 12px; padding: 10px 12px; }
+.clue b { font-family: var(--title); font-weight: 400; color: var(--sky-deep); margin-right: 6px; }
+.verdict { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.verdict button { padding: 10px 6px; }
+.verdict .ok { background: var(--go); }
+.verdict .hm { background: #f0a500; }
+.verdict .no { background: var(--warn); }
+.hint { color: var(--soft); font-size: 15px; margin: 6px 0; }
+.fbk { margin-top: 12px; padding: 14px; border-radius: 16px; }
+.fbk.good { background: var(--go-pale); border: 2px solid var(--go); }
+.fbk.bad { background: var(--warn-pale); border: 2px solid var(--warn); }
+.end { text-align: center; }
+.badge { font-family: var(--title); font-size: clamp(34px, 7vw, 56px); color: var(--sky-deep); }
+.review { text-align: left; display: grid; gap: 8px; margin-top: 16px; }
+.review div { border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.review .x { border-color: var(--warn); }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 2 · 게임</span><h1>팩트체크 탐정단</h1></div></header>
+<main class="wrap">
+  <section id="start" class="card">
+    <h2>탐정단에 오신 것을 환영해요!</h2>
+    <p>인터넷과 단체 대화방에 소식 8개가 올라왔어요. 그중에는 <b>AI가 만든 가짜</b>도 섞여 있어요.</p>
+    <p>소식마다 <b>탐정 도구</b>(출처·날짜·비교·AI 표시)로 <b>단서를 2개 이상</b> 찾은 뒤 판정해요.</p>
+    <ul>
+      <li><b style="color:var(--go)">믿어도 돼요</b>: 믿을 만한 출처이고, 다른 곳에서도 확인돼요.</li>
+      <li><b style="color:#b37800">더 확인해요</b>: 아직 확실하지 않아요. 믿지도, 퍼뜨리지도 말고 기다려요.</li>
+      <li><b style="color:var(--warn)">가짜예요</b>: 사실과 다르거나 사람을 속이려는 소식이에요.</li>
+    </ul>
+    <button id="go">조사 시작!</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="top"><span class="stat" id="count">소식 1 / 8</span><span class="stat" id="score">맞힌 판정 0</span></div>
+    <div class="board">
+      <article class="post" id="post" aria-live="polite"></article>
+      <div>
+        <h3>탐정 도구</h3>
+        <div class="tools" id="tools">
+          <button data-k="src">① 출처 확인</button>
+          <button data-k="date">② 날짜 확인</button>
+          <button data-k="cmp">③ 다른 곳과 비교</button>
+          <button data-k="ai">④ AI 표시 살피기</button>
+        </div>
+        <div class="clues" id="clues"></div>
+        <p class="hint" id="hint">단서를 2개 이상 찾으면 판정할 수 있어요.</p>
+        <div class="verdict" id="verdict">
+          <button class="ok" data-v="true" disabled>믿어도 돼요</button>
+          <button class="hm" data-v="check" disabled>더 확인해요</button>
+          <button class="no" data-v="fake" disabled>가짜예요</button>
+        </div>
+        <div id="fbk"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="end" class="card end" hidden></section>
+</main>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const LABEL = { true: '믿어도 돼요', check: '더 확인해요', fake: '가짜예요' };
+  const TOOL = { src: '출처', date: '날짜', cmp: '비교', ai: 'AI 표시' };
+  const ICON = {
+    news: '<rect width="44" height="44" rx="12" fill="#2f8cff"/><rect x="10" y="11" width="24" height="22" rx="3" fill="#fff"/><rect x="14" y="16" width="16" height="3" fill="#2f8cff"/><rect x="14" y="22" width="12" height="3" fill="#9aa3b5"/><rect x="14" y="27" width="14" height="3" fill="#9aa3b5"/>',
+    photo: '<rect width="44" height="44" rx="12" fill="#18a957"/><rect x="9" y="12" width="26" height="20" rx="3" fill="#fff"/><path d="M11 30 L20 21 L26 27 L29 24 L33 30 Z" fill="#18a957"/><circle cx="28" cy="17" r="3" fill="#ffcf3f"/>',
+    chat: '<rect width="44" height="44" rx="12" fill="#ffcf3f"/><path d="M10 12 H34 V28 H20 L13 34 V28 H10 Z" fill="#fff"/>',
+    video: '<rect width="44" height="44" rx="12" fill="#ff5a4e"/><rect x="9" y="12" width="26" height="20" rx="4" fill="#fff"/><path d="M19 17 L27 22 L19 27 Z" fill="#ff5a4e"/>',
+    bot: '<rect width="44" height="44" rx="12" fill="#1863c9"/><rect x="10" y="12" width="24" height="20" rx="7" fill="#fff"/><circle cx="17" cy="21" r="3" fill="#1863c9"/><circle cx="27" cy="21" r="3" fill="#1863c9"/><rect x="18" y="26" width="8" height="2" fill="#1863c9"/>',
+    notice: '<rect width="44" height="44" rx="12" fill="#7b61ff"/><path d="M11 19 H17 L29 12 V32 L17 25 H11 Z" fill="#fff"/>'
+  };
+  const MEDIA = {
+    cat: '<svg viewBox="0 0 320 150" role="img" aria-label="붉은 화성 땅 위에 고양이가 우주복 없이 앉아 있는 사진"><rect width="320" height="150" fill="#2b1b3d"/><rect y="96" width="320" height="54" fill="#c1440e"/><circle cx="270" cy="34" r="12" fill="#fff8"/><circle cx="60" cy="26" r="2" fill="#fff"/><circle cx="130" cy="40" r="2" fill="#fff"/><ellipse cx="160" cy="98" rx="30" ry="22" fill="#f2a65a"/><circle cx="160" cy="70" r="18" fill="#f2a65a"/><path d="M146 58 L148 44 L156 55 Z M174 58 L172 44 L164 55 Z" fill="#f2a65a"/><circle cx="154" cy="70" r="3"/><circle cx="166" cy="70" r="3"/></svg>',
+    star: '<svg viewBox="0 0 320 150" role="img" aria-label="축구 선수가 카메라를 보며 말하는 영상 화면"><rect width="320" height="150" fill="#14532d"/><rect y="110" width="320" height="40" fill="#1f7a3f"/><circle cx="160" cy="62" r="26" fill="#f1c27d"/><rect x="128" y="88" width="64" height="50" rx="14" fill="#e63946"/><text x="160" y="122" text-anchor="middle" font-size="18" fill="#fff" font-family="Noto Sans KR, sans-serif">10</text><rect x="148" y="70" width="24" height="5" rx="2" fill="#7a3b1e"/><circle cx="290" cy="22" r="10" fill="#ff5a4e"/><text x="270" y="27" text-anchor="end" font-size="13" fill="#fff" font-family="Noto Sans KR, sans-serif">LIVE</text></svg>'
+  };
+  const CASES = [
+    { type: 'news', who: '빠른소식24', meta: '소식 계정 · 방금 전', body: '[속보] 내일부터 우리 시 초등학생 여름방학 3달로 늘어난다!! 친구들에게 빨리 알려 주세요!!!', ans: 'fake',
+      clue: { src: '처음 보는 계정이에요. 기자 이름도, 회사 연락처도 없어요.', date: '방금 올라온 글이에요. 그런데 방학 시작까지는 아직 두 달이 남았어요.', cmp: '교육청과 학교 홈페이지에는 이런 발표가 전혀 없어요.', ai: 'AI 표시는 없어요. 대신 느낌표가 많고 빨리 퍼뜨리라고 재촉해요.' },
+      why: '믿을 만한 출처가 없고, 공식 홈페이지에도 없는 내용이에요. "빨리 알려 주세요"처럼 재촉하는 글은 특히 조심해야 해요.' },
+    { type: 'photo', who: '우주덕후_냥', meta: '개인 SNS · 어제', body: '화성 탐사선이 찍은 진짜 사진! 화성에도 고양이가 살고 있었다니 😮', media: 'cat', ans: 'fake',
+      clue: { src: '개인이 올린 게시물이에요. 우주 기관의 공식 계정이 아니에요.', date: '어제 올라왔어요.', cmp: '우주 기관이 발표한 화성 사진 중에는 이런 사진이 없어요.', ai: '사진 아래 작은 글씨로 "AI로 생성된 이미지"라고 적혀 있어요. 숨 쉴 공기도 없는 곳에 고양이가 우주복 없이 있어요.' },
+      why: 'AI로 만든 이미지인데 "진짜 사진"이라고 소개했어요. AI 표시와 상식에 맞지 않는 부분을 살피면 알 수 있어요.' },
+    { type: 'notice', who: '기상청 날씨누리', meta: '공식 누리집 · 오늘 오전 5시', body: '내일 오후 우리 지역에 비가 오겠습니다. 강수 확률 80%. 외출할 때 우산을 챙기세요.', ans: 'true',
+      clue: { src: '날씨를 책임지고 알려 주는 국가 기관의 공식 누리집이에요.', date: '오늘 아침에 발표된 최신 예보예요.', cmp: '다른 날씨 앱과 뉴스에서도 내일 비가 온다고 해요.', ai: 'AI가 만든 그림이나 이상한 부분은 없어요.' },
+      why: '공식 기관에서, 최근에 발표했고, 다른 곳에서도 같은 내용을 확인할 수 있어요. 믿어도 되는 정보예요.' },
+    { type: 'bot', who: 'AI 챗봇', meta: '숙제 도우미 AI · 오늘', body: '세종대왕은 1500년에 한글을 만들었어요. 처음에는 글자가 50개였답니다.', ans: 'fake',
+      clue: { src: 'AI 챗봇의 대답이에요. AI는 어디에서 이 내용을 가져왔는지 알려 주지 않았어요.', date: '오늘 받은 대답이에요.', cmp: '사회 교과서와 국립 박물관 누리집에는 1443년에 만들고 1446년에 널리 알렸으며, 처음 글자는 28자라고 나와 있어요.', ai: '화면 아래에 "AI는 실수할 수 있습니다. 중요한 정보는 확인하세요."라고 적혀 있어요.' },
+      why: 'AI는 자신 있는 말투로 틀린 답을 지어낼 수 있어요. 숙제에 쓰기 전에 교과서나 믿을 만한 자료와 꼭 비교해요.' },
+    { type: 'video', who: '공짜아이템마스터', meta: '영상 · 3시간 전', body: '(영상) 유명 축구 선수: "내 팬들에게만 게임 아이템을 공짜로 줄게요! 아래 링크에 아이디와 비밀번호를 넣으세요."', media: 'star', ans: 'fake',
+      clue: { src: '선수의 공식 계정이 아니라, 처음 보는 계정이 올렸어요.', date: '3시간 전에 올라왔어요.', cmp: '선수의 공식 계정과 뉴스 어디에도 이런 이야기가 없어요.', ai: '입 모양과 목소리가 살짝 어긋나고, 얼굴 가장자리가 흐릿하게 번져요. 딥페이크일 수 있어요.' },
+      why: '유명인의 얼굴과 목소리를 AI로 흉내 낸 딥페이크 사기예요. 비밀번호를 달라는 곳에는 절대 입력하지 않아요.' },
+    { type: 'notice', who: '우리 시립도서관', meta: '공식 누리집 공지 · 이번 주 월요일', body: '이번 주 토요일 오전 10시, 어린이 그림책 만들기 무료 체험이 열립니다. 신청은 도서관 누리집에서 하세요.', ans: 'true',
+      clue: { src: '도서관이 직접 올린 공지예요. 전화번호와 담당자도 나와 있어요.', date: '이번 주 월요일에 올라온 최신 공지예요.', cmp: '시청 소식지와 학교 알림장에도 같은 행사가 소개되어 있어요.', ai: 'AI로 만든 이미지나 이상한 부분이 없어요.' },
+      why: '행사를 여는 기관이 직접 올렸고 다른 곳에서도 확인돼요. 믿을 수 있는 소식이에요.' },
+    { type: 'chat', who: '우리 반 단체 대화방', meta: '친구 · 10분 전', body: '야 들었어? 학교 앞에 엄청 큰 새 놀이터 생긴대! 누가 그러던데 ㅋㅋ', ans: 'check',
+      clue: { src: '"누가 그러던데"라고 했어요. 누가 처음 말했는지 몰라요.', date: '언제 생기는지는 나와 있지 않아요.', cmp: '시청 누리집에서 찾아보니 아직 이런 발표는 없어요. 그렇다고 아니라는 발표도 없어요.', ai: 'AI가 만든 것 같은 부분은 없어요. 그냥 소문이에요.' },
+      why: '가짜라고 단정할 수도 없지만 확인된 사실도 아니에요. 공식 발표가 나올 때까지 믿지도, 퍼뜨리지도 말고 기다리는 것이 좋아요.' },
+    { type: 'chat', who: '옆 반 친구', meta: '개인 메시지 · 방금 전', body: '내일 체육 시간 없어지고 영화 본대! 우리 반 선생님이 말했다는 얘기를 들었어.', ans: 'check',
+      clue: { src: '친구가 다른 사람에게서 "들었다"고 했어요. 선생님께 직접 들은 것이 아니에요.', date: '방금 온 메시지예요.', cmp: '우리 반 알림장에는 아직 내일 시간표가 올라오지 않았어요.', ai: 'AI가 만든 흔적은 없어요.' },
+      why: '건너 건너 들은 이야기라 아직 확실하지 않아요. 내일 알림장이나 선생님께 직접 확인하면 돼요.' }
+  ];
+  const PASS = 6;
+
+  const $ = id => document.getElementById(id);
+  const toolBtns = [...$('tools').querySelectorAll('button')];
+  const verdictBtns = [...$('verdict').querySelectorAll('button')];
+  let i = 0, right = 0, opened = new Set(), decided = false;
+  const log = [];
+
+  function render() {
+    const c = CASES[i];
+    opened = new Set(); decided = false;
+    $('count').textContent = `소식 ${i + 1} / ${CASES.length}`;
+    $('score').textContent = `맞힌 판정 ${right}`;
+    $('post').innerHTML = `
+      <div class="who"><svg viewBox="0 0 44 44" aria-hidden="true">${ICON[c.type]}</svg><div><b>${c.who}</b><small>${c.meta}</small></div></div>
+      <div class="body">${c.body}</div>${c.media ? `<div class="media">${MEDIA[c.media]}</div>` : ''}`;
+    $('clues').innerHTML = '';
+    $('fbk').innerHTML = '';
+    $('hint').textContent = '단서를 2개 이상 찾으면 판정할 수 있어요.';
+    toolBtns.forEach(b => { b.disabled = false; b.classList.remove('open'); });
+    verdictBtns.forEach(b => { b.disabled = true; });
+  }
+
+  $('tools').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || decided || opened.has(b.dataset.k)) return;
+    const k = b.dataset.k;
+    opened.add(k);
+    b.classList.add('open');
+    const d = document.createElement('div');
+    d.className = 'clue';
+    d.innerHTML = `<b>${TOOL[k]}</b>${CASES[i].clue[k]}`;
+    $('clues').append(d);
+    if (opened.size >= 2) {
+      verdictBtns.forEach(v => { v.disabled = false; });
+      $('hint').textContent = opened.size < 4 ? '판정할 수 있어요. 단서를 더 찾아봐도 좋아요.' : '모든 단서를 찾았어요. 판정해 보세요!';
+    } else {
+      $('hint').textContent = '단서를 하나 더 찾아보세요.';
+    }
+  });
+
+  $('verdict').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled || decided) return;
+    decided = true;
+    const c = CASES[i];
+    const ok = b.dataset.v === c.ans;
+    if (ok) right++;
+    log.push({ c, pick: b.dataset.v, ok, tools: opened.size });
+    verdictBtns.forEach(v => { v.disabled = true; });
+    toolBtns.forEach(t => { t.disabled = true; });
+    $('score').textContent = `맞힌 판정 ${right}`;
+    const last = i === CASES.length - 1;
+    $('fbk').innerHTML = `<div class="fbk ${ok ? 'good' : 'bad'}">
+      <b>${ok ? '정확한 판정이에요!' : `아쉬워요. 정답은 「${LABEL[c.ans]}」예요.`}</b>
+      <p style="margin:6px 0 10px">${c.why}</p>
+      <button id="nextCase">${last ? '결과 보기' : '다음 소식'}</button></div>`;
+    $('nextCase').focus();
+  });
+
+  $('fbk').addEventListener('click', e => {
+    if (e.target.id !== 'nextCase') return;
+    if (i < CASES.length - 1) { i++; render(); window.scrollTo({ top: 0 }); return; }
+    finish();
+  });
+
+  function finish() {
+    $('play').hidden = true;
+    const pass = right >= PASS;
+    const title = right === CASES.length ? '명탐정' : pass ? '수석 탐정' : '견습 탐정';
+    const avgTools = (log.reduce((s, x) => s + x.tools, 0) / log.length).toFixed(1);
+    $('end').hidden = false;
+    $('end').innerHTML = `
+      <p>팩트체크 탐정단 결과</p>
+      <div class="badge">${title}</div>
+      <h2>${CASES.length}개 중 ${right}개를 정확히 판정했어요</h2>
+      <p>소식 하나에 평균 <b>${avgTools}개</b>의 탐정 도구를 썼어요. ${avgTools >= 3 ? '꼼꼼한 탐정이에요!' : '다음에는 도구를 더 많이 써 보세요.'}</p>
+      <div class="review">${log.map((x, n) => `<div class="${x.ok ? '' : 'x'}"><b>${n + 1}. ${x.c.who}</b> — 정답: ${LABEL[x.c.ans]}${x.ok ? ' ✔' : ` (내 판정: ${LABEL[x.pick]})`}</div>`).join('')}</div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="ghost" id="again">다시 조사하기</button></div>`;
+    $('again').addEventListener('click', () => location.reload());
+    if (window.CMI5) {
+      CMI5.note('http://adlnet.gov/expapi/verbs/responded', '팩트체크 결과', { score: { raw: right, min: 0, max: CASES.length }, extensions: { 'https://aiep.gbe.kr/xapi/avg-tools': +avgTools } });
+      CMI5.score(right, CASES.length, pass).then(() => CMI5.complete());
+    }
+  }
+
+  $('go').addEventListener('click', () => { $('start').hidden = true; $('play').hidden = false; render(); });
+}
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;

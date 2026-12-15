@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>돌아보기와 AI 윤리 지킴이 다짐 | AI 윤리 5차시</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/activity.css">
+<style>
+.self { display: grid; gap: 10px; }
+.self .it { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.self .it small { color: var(--soft); display: block; }
+.stars { display: flex; gap: 2px; }
+.stars button { min-height: 0; width: 44px; height: 44px; padding: 0; font-size: 30px; background: none; color: var(--line); border: 0; line-height: 1; }
+.stars button.on { color: #f0a500; }
+.stars button:hover { background: none; color: #f7c44d; }
+.cert { border: 10px double var(--sky); border-radius: 24px; padding: clamp(20px, 4vw, 40px); text-align: center; background: #fff; }
+.cert h2 { color: var(--sky-deep); font-size: clamp(30px, 6vw, 46px); }
+.cert .who { font-family: var(--title); font-size: clamp(26px, 5vw, 38px); border-bottom: 3px solid var(--ink); display: inline-block; min-width: 200px; padding: 0 12px; }
+.cert .vow { font-size: 20px; margin: 18px 0; }
+.cert .date { color: var(--soft); }
+.cert .stamp { display: inline-grid; place-items: center; width: 92px; height: 92px; border-radius: 50%; border: 4px solid var(--warn); color: var(--warn); font-family: var(--title); font-size: 18px; line-height: 1.1; transform: rotate(-12deg); margin-top: 8px; }
+@media print {
+  header, .noprint { display: none !important; }
+  main.wrap { padding: 0; }
+  .cert { border-color: #1863c9; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 4</span><h1>돌아보기와 AI 윤리 지킴이 다짐</h1></div></header>
+<main class="wrap">
+
+  <section class="noprint">
+    <h2><span class="num">1</span>나를 돌아봐요</h2>
+    <p class="note">5차시 동안의 나를 떠올리며 별을 눌러 보세요. (1개: 아직 어려워요 ~ 3개: 자신 있어요)</p>
+    <div class="self" id="self"></div>
+  </section>
+
+  <section class="noprint">
+    <h2><span class="num">2</span>가장 기억에 남는 것과 나의 다짐</h2>
+    <div class="card">
+      <label for="best"><b>가장 기억에 남는 활동과 그 까닭</b></label>
+      <textarea id="best" maxlength="150" placeholder="나는 … 활동이 가장 기억에 남는다. 왜냐하면 …" style="margin:6px 0 14px"></textarea>
+      <label for="vow"><b>AI 윤리 지킴이로서 나의 다짐 한 문장</b></label>
+      <input id="vow" type="text" maxlength="50" placeholder="예: AI가 알려 준 것은 꼭 한 번 더 확인할게요." style="margin:6px 0 14px">
+      <label for="nick"><b>수료증에 쓸 이름</b> <span class="note">(이 기기에만 저장되고 어디로도 보내지지 않아요)</span></label>
+      <input id="nick" type="text" maxlength="12" placeholder="이름 또는 별명" style="margin-top:6px;max-width:260px">
+    </div>
+  </section>
+
+  <section>
+    <h2 class="noprint"><span class="num">3</span>AI 윤리 지킴이 수료증</h2>
+    <div class="cert" id="cert"></div>
+    <div class="row noprint" style="margin-top:12px">
+      <button id="print">수료증 인쇄하기</button>
+      <button class="ghost" id="copy">돌아보기 복사</button>
+      <span id="msg" class="note"></span>
+    </div>
+  </section>
+</main>
+<script src="common/cmi5.js"></script>
+<script src="common/rules.js"></script>
+<script>
+{
+  const ITEMS = [
+    { k: 'value', t: 'AI의 기준은 여러 사람이 함께 정해야 한다는 것을 설명할 수 있어요.', s: '1차시 모럴머신' },
+    { k: 'bias', t: 'AI가 배운 데이터가 치우치면 판단도 치우친다는 것을 설명할 수 있어요.', s: '2차시 데이터 편향' },
+    { k: 'fact', t: 'AI가 만든 정보를 출처·날짜·비교·AI 표시로 확인할 수 있어요.', s: '3차시 가짜 정보' },
+    { k: 'privacy', t: 'AI에게 말하면 안 되는 개인정보를 구별하고 지킬 수 있어요.', s: '4차시 개인정보' },
+    { k: 'share', t: '배운 AI 윤리를 캠페인으로 다른 사람에게 알릴 수 있어요.', s: '5차시 캠페인' }
+  ];
+  const KEY = 'aiep-ethics5-reflect';
+  const $ = id => document.getElementById(id);
+  let st = { stars: {}, best: '', vow: '', nick: '' };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* keep defaults */ }
+  let done = false;
+
+  $('self').innerHTML = ITEMS.map(x => `
+    <div class="it"><div>${x.t}<small>${x.s}</small></div>
+      <div class="stars" data-k="${x.k}" role="radiogroup" aria-label="${x.s} 자기 평가">${[1, 2, 3].map(n => `<button type="button" role="radio" data-n="${n}" aria-label="별 ${n}개">★</button>`).join('')}</div>
+    </div>`).join('');
+  $('best').value = st.best; $('vow').value = st.vow; $('nick').value = st.nick;
+
+  const today = new Date();
+  const dateText = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일`;
+  function render() {
+    st.best = $('best').value.trim(); st.vow = $('vow').value.trim(); st.nick = $('nick').value.trim();
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ }
+    document.querySelectorAll('.stars').forEach(g => {
+      const v = st.stars[g.dataset.k] || 0;
+      g.querySelectorAll('button').forEach(b => { const on = +b.dataset.n <= v; b.classList.toggle('on', on); b.setAttribute('aria-checked', +b.dataset.n === v); });
+    });
+    const total = Object.values(st.stars).reduce((a, b) => a + b, 0);
+    $('cert').innerHTML = `
+      <p class="note" style="margin:0">경북AI배움터 · AI 윤리 수업꾸러미</p>
+      <h2>AI 윤리 지킴이 수료증</h2>
+      <p><span class="who">${esc(st.nick || '　')}</span></p>
+      <p>위 어린이는 5차시 동안 AI의 기준, 데이터 편향, 가짜 정보, 개인정보를 배우고<br>AI를 바르게 쓰는 방법을 다른 사람에게 알렸기에 이 수료증을 드립니다.</p>
+      <p class="vow">“${esc(st.vow || '나의 다짐을 적어 주세요')}”</p>
+      <p class="date">${dateText} · 스스로 평가 별 ${total} / ${ITEMS.length * 3}</p>
+      <div class="stamp">AI 윤리<br>지킴이</div>`;
+    const rated = ITEMS.every(x => st.stars[x.k]);
+    if (!done && rated && st.vow && window.CMI5) {
+      done = true;
+      CMI5.note('http://adlnet.gov/expapi/verbs/responded', 'responded', { response: `${ITEMS.map(x => `${x.s} ${st.stars[x.k]}`).join(', ')} / 다짐: ${st.vow}` });
+      CMI5.score(total, ITEMS.length * 3, true).then(() => CMI5.complete());
+    }
+  }
+  $('self').addEventListener('click', e => {
+    const b = e.target.closest('.stars button');
+    if (!b) return;
+    st.stars[b.parentElement.dataset.k] = +b.dataset.n;
+    render();
+  });
+  document.querySelector('main').addEventListener('input', render);
+  $('print').addEventListener('click', () => window.print());
+  $('copy').addEventListener('click', async () => {
+    const text = '[AI 윤리 돌아보기]\n' + ITEMS.map(x => `- ${x.s}: ${'★'.repeat(st.stars[x.k] || 0) || '(평가 안 함)'}`).join('\n') + `\n기억에 남는 것: ${st.best}\n나의 다짐: ${st.vow}`;
+    try { await navigator.clipboard.writeText(text); $('msg').textContent = '복사했어요! 학급 게시판에 붙여 넣으세요.'; $('msg').className = 'copied'; }
+    catch (e) { $('msg').textContent = '복사가 안 되면 직접 옮겨 적어 주세요.'; $('msg').className = 'note'; }
+  });
+  render();
+}
+</script>
+</body>
+</html>
