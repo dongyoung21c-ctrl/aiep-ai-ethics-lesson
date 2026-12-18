@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모둠 토의: 로봇 딜레마 | 5학년 도덕 8단원</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/activity.css">
+<link rel="stylesheet" href="common/g5.css">
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 3</span><h1>모둠 토의: 로봇 딜레마</h1></div></header>
+<main class="wrap">
+
+  <section>
+    <h2><span class="num">1</span>모둠 역할 나누기</h2>
+    <div class="roles">
+      <div><b>이끔이</b><br>순서대로 의견을 묻고 시간을 지켜요.</div>
+      <div><b>기록이</b><br>이 화면에 투표와 까닭을 입력해요.</div>
+      <div><b>발표이</b><br>우리 모둠 약속을 반 친구들에게 소개해요.</div>
+      <div><b>칭찬이</b><br>좋은 의견에 칭찬과 질문을 해요.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">2</span>딜레마 카드: 찬성할까, 반대할까?</h2>
+    <p class="note">정답이 정해져 있지 않은 문제예요. 한 사람씩 의견을 말한 뒤, 모둠의 생각을 고르고 까닭을 적어요. 까닭에는 <b>존중·책임·스스로·함께</b> 중 하나 이상을 넣어 보세요.</p>
+    <div class="cases">
+      <div class="case" data-id="pet"><h3>반려 로봇, 새것으로 바꿔도 될까?</h3>
+        <p>3년 동안 함께 지낸 반려 로봇이 낡았어요. 더 똑똑한 새 모델이 나왔는데, 새 로봇은 지난 추억을 기억하지 못해요.</p>
+        <div class="ask2">기계니까 새것으로 바꾸는 게 당연할까, 오래 함께한 로봇을 계속 아껴야 할까?</div></div>
+      <div class="case" data-id="care"><h3>할아버지 곁에 돌봄 로봇만 있어도 될까?</h3>
+        <p>혼자 사시는 할아버지께 약 시간도 알려 주고 말벗도 되어 주는 돌봄 로봇이 생겼어요. 가족들은 이제 안심이라며 전화를 덜 드리게 되었어요.</p>
+        <div class="ask2">돌봄 로봇이 있으면 가족이 자주 찾아뵙지 않아도 괜찮을까?</div></div>
+      <div class="case" data-id="rude"><h3>로봇에게 막말해도 괜찮을까?</h3>
+        <p>친구가 AI 스피커에게 "멍청아, 그것도 몰라?"라고 자주 말해요. 친구는 "로봇은 기분이 안 나쁘니까 괜찮아"라고 해요.</p>
+        <div class="ask2">상대가 로봇이라면 막말을 해도 괜찮을까?</div></div>
+      <div class="case" data-id="teacher"><h3>AI 로봇 선생님이 수업해도 될까?</h3>
+        <p>어느 학교에서 AI 로봇이 수학을 가르치기 시작했어요. 학생마다 수준에 맞춰 문제를 내 주고, 쉬지 않고 설명해 줘요.</p>
+        <div class="ask2">사람 선생님 대신 AI 로봇 선생님에게 배우는 것에 찬성하나요?</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">3</span>인공지능 로봇과 지낼 우리 모둠 약속</h2>
+    <div class="values">
+      <div><b>존중</b><br>로봇을 함부로 대하지 않고 바른 말을 써요.</div>
+      <div><b>책임</b><br>로봇이 한 일도 사람이 확인하고 책임져요.</div>
+      <div><b>스스로</b><br>내가 할 생각과 공부는 내가 해요.</div>
+      <div><b>함께</b><br>로봇보다 사람과의 관계를 먼저 챙겨요.</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" style="margin-bottom:12px">
+        <label for="team"><b>모둠 이름</b></label>
+        <input id="team" type="text" maxlength="14" placeholder="예: 3모둠" style="max-width:220px">
+      </div>
+      <div id="rules"></div>
+      <p class="note">문장 시작 도움: “로봇에게 말할 때는 …”, “로봇이 알려 준 정보는 …”, “숙제를 할 때 로봇은 …”, “로봇과 노는 시간보다 …”</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">4</span>우리 모둠 약속 포스터</h2>
+    <div class="poster" id="poster"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="copy">약속과 투표 결과 복사하기</button>
+      <span id="msg" class="note"></span>
+    </div>
+    <p class="note">복사한 내용을 학급 게시판에 붙여 넣고, 다른 모둠의 약속과 비교해 보세요. 모든 모둠에 공통으로 나온 약속은 <b>우리 반 약속</b>으로 정해요.</p>
+  </section>
+</main>
+<script src="common/cmi5.js"></script>
+<script src="common/rules.js"></script>
+<script>
+{
+  const summary = initVotes({ key: 'aiep-g5-votes', labels: ['찬성 / 괜찮아요', '반대 / 안 돼요'] });
+  initRules({
+    key: 'aiep-g5-rules',
+    values: ['존중', '책임', '스스로', '함께'],
+    heading: '인공지능 로봇과 지낼 약속',
+    extra: () => '\n[딜레마 카드 투표]\n' + summary()
+  });
+}
+</script>
+</body>
+</html>

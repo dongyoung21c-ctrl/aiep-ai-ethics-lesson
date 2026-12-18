@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[게임] 로봇 마을의 하루 | 5학년 도덕 8단원</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/g5.css">
+<style>
+.top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.top .stat { font-family: var(--title); font-size: 22px; }
+.board { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 760px) { .board { grid-template-columns: 1fr; } }
+.scene { border: 3px solid var(--ink); border-radius: 22px; padding: 18px; background: #fff; }
+.scene .time { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.scene .time svg { width: 56px; height: 56px; flex: none; }
+.scene .time b { font-family: var(--title); font-weight: 400; font-size: 24px; color: var(--sky-deep); }
+.scene .say { font-size: 19px; line-height: 1.6; }
+.choices { display: grid; gap: 10px; margin-top: 12px; }
+.choices button { text-align: left; background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; line-height: 1.5; }
+.choices button:hover:not(:disabled) { background: var(--sky-pale); border-color: var(--sky); }
+.choices button.pick { border-color: var(--sky); background: var(--sky-pale); font-weight: 700; }
+.choices button:disabled { opacity: 1; cursor: default; }
+.choices button:disabled:not(.pick) { opacity: .55; }
+.meters { display: grid; gap: 12px; }
+.meter b { font-family: var(--title); font-weight: 400; font-size: 20px; display: flex; justify-content: space-between; }
+.meter .bar { height: 16px; background: var(--line); border-radius: 8px; overflow: hidden; }
+.meter .bar i { display: block; height: 100%; width: 50%; border-radius: 8px; transition: width .4s; }
+.meter small { color: var(--soft); }
+.delta { font-family: 'Noto Sans KR', sans-serif; font-size: 15px; font-weight: 700; }
+.up { color: var(--go); } .down { color: var(--warn); }
+.fbk { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--sky-pale); border: 2px solid var(--sky); }
+.fbk.best { background: var(--go-pale); border-color: var(--go); }
+.end { text-align: center; }
+.badge { font-family: var(--title); font-size: clamp(34px, 7vw, 56px); color: var(--sky-deep); }
+.review { text-align: left; display: grid; gap: 8px; margin-top: 16px; }
+.review div { border: 2px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.review .x { border-color: var(--sun); }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 2 · 게임</span><h1>로봇 마을의 하루</h1></div></header>
+<main class="wrap">
+  <section id="start" class="card">
+    <h2>로봇 마을에 온 것을 환영해요!</h2>
+    <p>이 마을에는 청소 로봇, 학습 로봇, 반려 로봇, 돌봄 로봇이 사람들과 함께 살아요. 아침부터 저녁까지 <b>여덟 가지 상황</b>이 생겨요.</p>
+    <p>상황마다 내가 할 행동을 고르면 네 가지 마음 게이지가 움직여요.</p>
+    <ul>
+      <li><b>존중</b>: 로봇을 함부로 대하지 않는 마음</li>
+      <li><b>책임</b>: 로봇이 한 일도 사람이 확인하고 책임지는 마음</li>
+      <li><b>스스로</b>: 내가 할 일은 내가 생각하고 해내는 마음</li>
+      <li><b>함께</b>: 로봇과 지내면서도 사람과의 관계를 소중히 하는 마음</li>
+    </ul>
+    <p class="note">정답을 맞히는 시험이 아니에요. 진짜 그 상황이라면 어떻게 할지 생각하며 골라 보세요.</p>
+    <button id="go">하루 시작하기</button>
+  </section>
+
+  <section id="play" hidden>
+    <div class="top"><span class="stat" id="count">상황 1 / 8</span><span class="stat" id="best">바람직한 선택 0</span></div>
+    <div class="board">
+      <article class="scene" aria-live="polite">
+        <div class="time" id="time"></div>
+        <p class="say" id="say"></p>
+        <div class="choices" id="choices"></div>
+        <div id="fbk"></div>
+      </article>
+      <aside class="card">
+        <h3>나의 마음 게이지</h3>
+        <div class="meters" id="meters"></div>
+      </aside>
+    </div>
+  </section>
+
+  <section id="end" class="card end" hidden></section>
+</main>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const VALUES = [
+    { k: 'res', name: '존중', color: '#6c4ee0' },
+    { k: 'duty', name: '책임', color: '#2f8cff' },
+    { k: 'self', name: '스스로', color: '#18a957' },
+    { k: 'tog', name: '함께', color: '#ff8a3d' }
+  ];
+  const ICON = {
+    sun: '<circle cx="28" cy="28" r="26" fill="#fff3c4"/><circle cx="28" cy="28" r="11" fill="#ffcf3f"/><g stroke="#ffb300" stroke-width="3"><path d="M28 6v7M28 43v7M6 28h7M43 28h7M12 12l5 5M39 39l5 5M12 44l5-5M39 17l5-5"/></g>',
+    clean: '<circle cx="28" cy="28" r="26" fill="#efeaff"/><ellipse cx="28" cy="34" rx="18" ry="9" fill="#6c4ee0"/><ellipse cx="28" cy="31" rx="18" ry="9" fill="#8f78ff"/><circle cx="28" cy="30" r="3" fill="#fff"/>',
+    book: '<circle cx="28" cy="28" r="26" fill="#e8f2ff"/><path d="M12 18 L28 22 L44 18 V40 L28 44 L12 40 Z" fill="#fff" stroke="#2f8cff" stroke-width="2"/><path d="M28 22 V44" stroke="#2f8cff" stroke-width="2"/>',
+    pet: '<circle cx="28" cy="28" r="26" fill="#fff3c4"/><circle cx="28" cy="30" r="13" fill="#ffcf3f"/><path d="M17 22 L15 12 L23 19 Z M39 22 L41 12 L33 19 Z" fill="#ffcf3f"/><circle cx="23" cy="29" r="2.5"/><circle cx="33" cy="29" r="2.5"/>',
+    care: '<circle cx="28" cy="28" r="26" fill="#ffe9e7"/><rect x="17" y="18" width="22" height="22" rx="6" fill="#ff5a4e"/><path d="M28 23v12M22 29h12" stroke="#fff" stroke-width="4"/>',
+    serve: '<circle cx="28" cy="28" r="26" fill="#e3f7ec"/><rect x="18" y="20" width="20" height="22" rx="7" fill="#18a957"/><rect x="14" y="16" width="28" height="4" rx="2" fill="#ffcf3f"/><circle cx="24" cy="29" r="2.5" fill="#fff"/><circle cx="32" cy="29" r="2.5" fill="#fff"/>',
+    guide: '<circle cx="28" cy="28" r="26" fill="#e8f2ff"/><rect x="18" y="12" width="20" height="16" rx="5" fill="#2f8cff"/><rect x="22" y="30" width="12" height="16" rx="4" fill="#1863c9"/><circle cx="24" cy="20" r="2.5" fill="#fff"/><circle cx="32" cy="20" r="2.5" fill="#fff"/>',
+    game: '<circle cx="28" cy="28" r="26" fill="#efeaff"/><rect x="12" y="20" width="32" height="18" rx="9" fill="#6c4ee0"/><path d="M20 26v6M17 29h6" stroke="#fff" stroke-width="2.5"/><circle cx="35" cy="27" r="2" fill="#ffcf3f"/><circle cx="38" cy="31" r="2" fill="#ffcf3f"/>',
+    moon: '<circle cx="28" cy="28" r="26" fill="#2b2f5a"/><path d="M34 14 A14 14 0 1 0 40 38 A11 11 0 1 1 34 14 Z" fill="#ffcf3f"/>'
+  };
+  const CASES = [
+    { icon: 'clean', time: '아침 7시 · 우리 집', say: '로봇 청소기가 바닥에 둔 내 레고 조각을 빨아들여 버렸어요. 오늘 친구에게 보여 주려던 작품이에요!', best: 1,
+      o: [
+        { t: '로봇 청소기를 발로 차며 "이 바보 로봇아!"라고 소리친다.', d: { res: -2, tog: -1 }, f: '화가 나는 마음은 이해돼요. 하지만 물건에 화풀이하는 습관은 사람에게도 거친 말과 행동으로 이어질 수 있어요.' },
+        { t: '전원을 끄고 조각을 꺼낸 뒤, 다음부터는 청소 전에 바닥을 정리하기로 한다.', d: { res: 1, duty: 2, self: 1 }, f: '로봇은 시킨 대로 움직였을 뿐이에요. 로봇을 쓰는 내가 할 일을 챙기는 것이 책임 있는 태도예요.' },
+        { t: '동생에게 "네가 로봇을 켰지?"라며 동생 탓을 한다.', d: { duty: -1, tog: -2 }, f: '누가 잘못했는지 확인하지 않고 탓하면 가족 사이가 멀어져요. 먼저 사실을 확인해요.' }
+      ] },
+    { icon: 'book', time: '아침 9시 · 교실', say: '학습 로봇이 말해요. "독후감, 내가 1분 만에 대신 써 줄까? 선생님은 모르실 거야."', best: 2,
+      o: [
+        { t: '"좋아!" 로봇이 쓴 글을 그대로 내 이름으로 낸다.', d: { self: -2, duty: -2 }, f: '로봇이 쓴 글을 내 글처럼 내는 것은 정직하지 않아요. 생각하는 힘도 자라지 않아요.' },
+        { t: '로봇을 꺼 버리고 독후감은 내일 쓰기로 미룬다.', d: { self: -1 }, f: '로봇에게 기대지 않은 것은 좋지만, 해야 할 일을 미루는 것도 스스로 하는 태도는 아니에요.' },
+        { t: '내 생각으로 먼저 쓰고, 로봇에게는 맞춤법과 어색한 문장만 봐 달라고 한다.', d: { self: 2, duty: 1, res: 1 }, f: '생각은 내가 하고 로봇은 도우미로 써요. 로봇을 가장 똑똑하게 쓰는 방법이에요.' }
+      ] },
+    { icon: 'pet', time: '낮 12시 · 쉬는 시간', say: '반려 로봇 「토리」는 내 말을 늘 들어 주고 화도 안 내요. 그런데 오늘 친구가 생일 파티에 오라고 초대했어요.', best: 0,
+      o: [
+        { t: '파티에 가서 친구들과 놀고, 집에 와서 토리에게 오늘 이야기를 들려준다.', d: { tog: 2, res: 1 }, f: '로봇 친구도 소중하지만, 서로 마음을 주고받는 사람 친구와의 관계도 꼭 필요해요. 둘 다 챙겼어요!' },
+        { t: '친구들은 가끔 다투니까, 편한 토리와 놀려고 초대를 거절한다.', d: { tog: -2 }, f: '로봇은 늘 맞춰 주지만, 다투고 화해하며 배우는 것은 사람 사이에서만 할 수 있어요.' },
+        { t: '토리를 파티에 데려가서 토리하고만 논다.', d: { tog: -1 }, f: '친구가 초대한 자리에서 친구와 어울리지 않으면 친구가 서운할 수 있어요.' }
+      ] },
+    { icon: 'care', time: '오후 2시 · 할머니 댁', say: '할머니 곁의 돌봄 로봇이 "지금 혈압약을 한 번 더 드세요"라고 말해요. 그런데 약 봉투에는 하루에 한 번이라고 적혀 있고, 할머니는 아침에 이미 드셨대요.', best: 1,
+      o: [
+        { t: '로봇이 똑똑하니까 맞겠지. 할머니께 약을 한 번 더 드린다.', d: { duty: -2, self: -1 }, f: '로봇도 틀릴 수 있어요. 건강처럼 중요한 일은 사람이 꼭 다시 확인해야 해요.' },
+        { t: '약 봉투와 비교한 뒤 드리지 않고, 가족에게 알려 로봇 설정을 고치게 한다.', d: { duty: 2, self: 1, tog: 1 }, f: '로봇이 한 일의 결과도 결국 사람이 책임져요. 확인하고 알리는 것이 가장 책임 있는 행동이에요.' },
+        { t: '"이 로봇은 엉터리야!" 하고 로봇 말을 앞으로 전부 무시하기로 한다.', d: { duty: -1, res: -1 }, f: '한 번 틀렸다고 다 무시하면 로봇이 잘 돕는 일까지 놓쳐요. 틀린 부분을 고치는 것이 더 나아요.' }
+      ] },
+    { icon: 'serve', time: '오후 4시 · 식당', say: '친구들이 장난으로 서빙 로봇 앞을 계속 막아서며 영상을 찍고 있어요. 로봇은 음식을 든 채 멈춰 있고, 다른 손님들이 기다려요.', best: 2,
+      o: [
+        { t: '재밌어 보여서 나도 같이 막고 영상을 찍는다.', d: { res: -2, tog: -1 }, f: '로봇을 막으면 음식을 기다리는 사람들도 피해를 봐요. 장난이 다른 사람에게 불편을 줘요.' },
+        { t: '못 본 척하고 내 자리에 앉아 있는다.', d: { duty: -1 }, f: '직접 하지 않았어도, 잘못된 장난을 보고만 있으면 바뀌지 않아요.' },
+        { t: '"다른 손님도 기다리셔, 비켜 주자"라고 말하고 함께 길을 비킨다.', d: { res: 2, tog: 1, duty: 1 }, f: '로봇을 존중하는 것이 로봇 뒤에서 기다리는 사람을 존중하는 일이기도 해요. 용기 있는 선택이에요!' }
+      ] },
+    { icon: 'guide', time: '오후 5시 · 기차역', say: '할아버지 한 분이 안내 로봇에게 길을 물으시는데, 로봇이 사투리를 잘 알아듣지 못해 같은 말만 되풀이해요. 할아버지가 곤란해하세요.', best: 0,
+      o: [
+        { t: '할아버지께 길을 알려 드리고, 역 직원에게 로봇이 잘 못 알아듣는다고 알린다.', d: { tog: 2, duty: 1 }, f: '로봇이 모든 사람을 똑같이 잘 돕지는 못해요. 그 빈자리를 사람이 채우고, 고칠 수 있게 알리는 것이 중요해요.' },
+        { t: '"로봇이 이상하네" 하고 지나간다.', d: { tog: -1, duty: -1 }, f: '곤란한 사람을 그냥 지나치면 로봇이 있어도 마을이 더 따뜻해지지 않아요.' },
+        { t: '로봇 화면을 마구 두드려서 고쳐 보려고 한다.', d: { res: -1 }, f: '도와주려는 마음은 좋지만, 함부로 다루면 로봇이 망가져 더 많은 사람이 불편해져요.' }
+      ] },
+    { icon: 'game', time: '저녁 7시 · 거실', say: '게임 로봇과 바둑 대결에서 세 번 연속 졌어요. 너무 분해요!', best: 1,
+      o: [
+        { t: '로봇에게 나쁜 말을 따라 하도록 가르쳐서 복수한다.', d: { res: -2, tog: -1 }, f: '로봇은 배운 대로 말해요. 나쁜 말을 가르치면 그 말을 듣는 다른 사람이 상처받을 수 있어요.' },
+        { t: '어디서 졌는지 로봇에게 물어보고, 연습해서 다시 도전한다.', d: { self: 2, res: 1 }, f: '로봇을 실력을 키워 주는 연습 상대로 쓰면 나도 자라요. 멋진 태도예요!' },
+        { t: '로봇 난이도를 몰래 가장 쉽게 바꿔서 이긴 척한다.', d: { self: -2 }, f: '이긴 것처럼 보여도 내 실력은 그대로예요. 나를 속이는 일이 돼요.' }
+      ] },
+    { icon: 'moon', time: '밤 9시 · 우리 집', say: '동생이 아끼던 로봇 강아지가 고장 나서 움직이지 않아요. 동생은 "몽이가 죽었어"라며 울고, 부모님은 새것으로 사 주겠다고 하세요.', best: 2,
+      o: [
+        { t: '"그냥 기계잖아. 울 일이 아니야"라고 말한다.', d: { tog: -2 }, f: '로봇은 기계지만, 동생이 몽이와 쌓은 추억과 마음은 진짜예요. 그 마음을 먼저 알아줘요.' },
+        { t: '새 로봇이 오면 헌 로봇은 쓰레기통에 그냥 버리자고 한다.', d: { duty: -2 }, f: '고장 난 로봇은 전자 쓰레기라 함부로 버리면 환경이 오염돼요. 고칠 수 있는지 먼저 알아보고, 안 되면 올바르게 처리해요.' },
+        { t: '동생 마음을 들어 주고, 함께 고칠 수 있는지 알아본 뒤 안 되면 고마웠던 점을 말하며 인사한다.', d: { tog: 2, res: 1, duty: 1 }, f: '동생의 마음을 공감하고, 로봇과의 이별도 책임 있게 했어요. 따뜻하고 바른 선택이에요.' }
+      ] }
+  ];
+  const TITLES = { res: '다정한 존중왕', duty: '든든한 책임 대장', self: '똑똑한 스스로 탐험가', tog: '따뜻한 함께 지킴이' };
+  const PASS = 6;
+
+  const $ = id => document.getElementById(id);
+  const total = Object.fromEntries(VALUES.map(v => [v.k, 0]));
+  const span = Object.fromEntries(VALUES.map(v => [v.k, CASES.reduce((s, c) => {
+    const xs = c.o.map(o => o.d[v.k] || 0);
+    return { lo: s.lo + Math.min(...xs), hi: s.hi + Math.max(...xs) };
+  }, { lo: 0, hi: 0 })]));
+  const pct = k => Math.round((total[k] - span[k].lo) / (span[k].hi - span[k].lo) * 100);
+  let i = 0, best = 0, decided = false;
+  const log = [];
+
+  $('meters').innerHTML = VALUES.map(v => `
+    <div class="meter"><b>${v.name}<span class="delta" id="d-${v.k}"></span></b>
+      <div class="bar" role="progressbar" aria-label="${v.name} 게이지" aria-valuemin="0" aria-valuemax="100" id="m-${v.k}"><i style="background:${v.color}"></i></div></div>`).join('');
+
+  function paintMeters(delta) {
+    VALUES.forEach(v => {
+      const bar = $('m-' + v.k);
+      const p = log.length ? pct(v.k) : 50;
+      bar.querySelector('i').style.width = p + '%';
+      bar.setAttribute('aria-valuenow', p);
+      const d = delta ? (delta[v.k] || 0) : 0;
+      const el = $('d-' + v.k);
+      el.textContent = d ? (d > 0 ? `+${d}` : `${d}`) : '';
+      el.className = 'delta ' + (d > 0 ? 'up' : 'down');
+    });
+  }
+
+  function render() {
+    const c = CASES[i];
+    decided = false;
+    $('count').textContent = `상황 ${i + 1} / ${CASES.length}`;
+    $('best').textContent = `바람직한 선택 ${best}`;
+    $('time').innerHTML = `<svg viewBox="0 0 56 56" aria-hidden="true">${ICON[c.icon]}</svg><b>${c.time}</b>`;
+    $('say').textContent = c.say;
+    $('choices').innerHTML = c.o.map((o, k) => `<button data-k="${k}">${'ABC'[k]}. ${o.t}</button>`).join('');
+    $('fbk').innerHTML = '';
+    paintMeters(null);
+  }
+
+  $('choices').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || decided) return;
+    decided = true;
+    const c = CASES[i];
+    const k = +b.dataset.k;
+    const o = c.o[k];
+    VALUES.forEach(v => { total[v.k] += o.d[v.k] || 0; });
+    const isBest = k === c.best;
+    if (isBest) best++;
+    log.push({ c, k, isBest });
+    $('choices').querySelectorAll('button').forEach(x => { x.disabled = true; });
+    b.classList.add('pick');
+    $('best').textContent = `바람직한 선택 ${best}`;
+    paintMeters(o.d);
+    const last = i === CASES.length - 1;
+    $('fbk').innerHTML = `<div class="fbk ${isBest ? 'best' : ''}">
+      <b>${isBest ? '가장 바람직한 선택이에요!' : '생각해 볼 점이 있어요.'}</b>
+      <p style="margin:6px 0 4px">${o.f}</p>
+      ${isBest ? '' : `<p class="note" style="margin:0 0 10px">더 나은 선택: ${c.o[c.best].t}</p>`}
+      <button id="nextCase">${last ? '하루 마치기' : '다음 상황'}</button></div>`;
+    $('nextCase').focus();
+  });
+
+  $('fbk').addEventListener('click', e => {
+    if (e.target.id !== 'nextCase') return;
+    if (i < CASES.length - 1) { i++; render(); window.scrollTo({ top: 0 }); return; }
+    finish();
+  });
+
+  function finish() {
+    $('play').hidden = true;
+    const scores = VALUES.map(v => ({ ...v, p: pct(v.k) }));
+    const top = scores.reduce((a, b) => (b.p > a.p ? b : a));
+    const low = scores.reduce((a, b) => (b.p < a.p ? b : a));
+    const title = best === CASES.length ? '로봇 마을 명예 시민' : best < 4 ? '로봇 마을 새내기 주민' : TITLES[top.k];
+    $('end').hidden = false;
+    $('end').innerHTML = `
+      <p>로봇 마을의 하루 결과</p>
+      <div class="badge">${title}</div>
+      <h2>여덟 상황 중 ${best}번 가장 바람직한 선택을 했어요</h2>
+      <div class="meters" style="text-align:left;max-width:520px;margin:14px auto">${scores.map(v => `
+        <div class="meter"><b>${v.name}<span>${v.p}점</span></b><div class="bar"><i style="width:${v.p}%;background:${v.color}"></i></div></div>`).join('')}</div>
+      <p>${top.p === low.p ? '네 가지 마음이 모두 고르게 자랐어요!' : `가장 큰 힘은 <b>${top.name}</b>, 더 키우면 좋을 마음은 <b>${low.name}</b>${(low.name.charCodeAt(low.name.length - 1) - 0xAC00) % 28 ? '이에요' : '예요'}.`}</p>
+      <div class="review">${log.map((x, n) => `<div class="${x.isBest ? '' : 'x'}"><b>${n + 1}. ${x.c.time}</b> — 내 선택: ${'ABC'[x.k]}${x.isBest ? ' ✔' : ` (더 나은 선택: ${'ABC'[x.c.best]})`}</div>`).join('')}</div>
+      <p class="note" style="margin-top:14px">내가 다르게 고른 상황 하나를 골라, 왜 그렇게 골랐는지 모둠 친구들과 이야기해 보세요.</p>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="ghost" id="again">하루 다시 보내기</button></div>`;
+    $('again').addEventListener('click', () => location.reload());
+    if (window.CMI5) {
+      CMI5.note('http://adlnet.gov/expapi/verbs/responded', '로봇 마을 결과', { score: { raw: best, min: 0, max: CASES.length }, response: scores.map(v => `${v.name}:${v.p}`).join(',') });
+      CMI5.score(best, CASES.length, best >= PASS).then(() => CMI5.complete());
+    }
+  }
+
+  $('go').addEventListener('click', () => { $('start').hidden = true; $('play').hidden = false; render(); });
+}
+</script>
+</body>
+</html>

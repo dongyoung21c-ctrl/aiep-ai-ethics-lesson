@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리가 만드는 착한 AI 로봇 | 5학년 도덕 8단원</title>
+<link rel="stylesheet" href="common/style.css">
+<link rel="stylesheet" href="common/activity.css">
+<link rel="stylesheet" href="common/g5.css">
+<style>
+.maker { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 820px) { .maker { grid-template-columns: 1fr; } }
+.field { margin-bottom: 14px; }
+.field > b { display: block; margin-bottom: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 400; min-height: 44px; padding: 8px 14px; }
+.chips button.on { border-color: var(--sky); background: var(--sky-pale); font-weight: 700; }
+.chips .sw { width: 44px; padding: 0; border-width: 3px; }
+.chips .sw.on { border-color: var(--ink); }
+.stack { display: grid; gap: 8px; }
+canvas { width: 100%; height: auto; border-radius: 18px; box-shadow: 0 6px 24px #0002; background: #fff; }
+.side { position: sticky; top: 12px; }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap"><span class="step">활동 4</span><h1>우리가 만드는 착한 AI 로봇</h1></div></header>
+<main class="wrap">
+  <p class="big" style="font-size:19px">사람과 바람직한 관계를 맺는 인공지능 로봇을 직접 설계해 봐요. 로봇이 <b>무엇을 도울지</b>, 로봇이 <b>지켜야 할 약속</b>, 로봇을 쓰는 <b>내가 지킬 약속</b>까지 정하면 로봇 카드가 완성돼요.</p>
+  <div class="maker">
+    <div>
+      <section class="card">
+        <h2><span class="num">1</span>로봇 모습 꾸미기</h2>
+        <div class="field"><b>몸 모양</b><div class="chips" id="shape">
+          <button data-v="box">네모 로봇</button><button data-v="round">동글 로봇</button><button data-v="tall">키다리 로봇</button></div></div>
+        <div class="field"><b>색깔</b><div class="chips" id="color">
+          <button class="sw" data-v="#6c4ee0" style="background:#6c4ee0" aria-label="보라"></button>
+          <button class="sw" data-v="#2f8cff" style="background:#2f8cff" aria-label="파랑"></button>
+          <button class="sw" data-v="#18a957" style="background:#18a957" aria-label="초록"></button>
+          <button class="sw" data-v="#ff8a3d" style="background:#ff8a3d" aria-label="주황"></button>
+          <button class="sw" data-v="#ff5a8a" style="background:#ff5a8a" aria-label="분홍"></button></div></div>
+        <div class="field"><b>표정</b><div class="chips" id="face">
+          <button data-v="smile">웃는 얼굴</button><button data-v="kind">다정한 눈</button><button data-v="wow">반짝 눈</button></div></div>
+        <div class="field"><label for="name"><b>로봇 이름</b></label><input id="name" type="text" maxlength="10" placeholder="예: 도담이"></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">2</span>로봇이 하는 일</h2>
+        <div class="field"><b>사람과의 관계</b><div class="chips" id="rel">
+          <button data-v="도구">도구</button><button data-v="도우미">도우미</button><button data-v="친구·동반자">친구·동반자</button><button data-v="동료">동료</button></div></div>
+        <div class="field"><label for="job"><b>누구를, 어떻게 도와요?</b></label>
+          <input id="job" type="text" maxlength="40" placeholder="예: 혼자 계신 어르신께 약 시간을 알려 드려요."></div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">3</span>로봇이 지킬 약속 (3가지)</h2>
+        <p class="note">로봇을 만드는 사람이 로봇에게 꼭 넣어야 할 규칙이에요. 예: “사람을 다치게 하지 않아요.”, “모르는 것은 모른다고 말해요.”, “개인정보를 함부로 알리지 않아요.”, “어린이가 숙제를 스스로 하도록 힌트만 줘요.”</p>
+        <div class="stack">
+          <input id="r0" type="text" maxlength="36" aria-label="로봇 약속 1" placeholder="로봇 약속 1">
+          <input id="r1" type="text" maxlength="36" aria-label="로봇 약속 2" placeholder="로봇 약속 2">
+          <input id="r2" type="text" maxlength="36" aria-label="로봇 약속 3" placeholder="로봇 약속 3">
+        </div>
+      </section>
+
+      <section class="card">
+        <h2><span class="num">4</span>로봇을 쓰는 나의 약속</h2>
+        <div class="field"><input id="me" type="text" maxlength="40" aria-label="나의 약속" placeholder="예: 로봇에게도 고운 말을 쓰고, 친구와 노는 시간을 지킬게요."></div>
+        <div class="field"><label for="maker"><b>만든 사람 (모둠 또는 이름)</b></label><input id="maker" type="text" maxlength="14" placeholder="예: 2모둠"></div>
+      </section>
+    </div>
+
+    <div class="side">
+      <canvas id="cv" width="900" height="1300" role="img" aria-label="착한 AI 로봇 카드 미리보기"></canvas>
+      <div class="row" style="margin-top:12px">
+        <button id="save">카드 이미지 저장</button>
+        <button class="ghost" id="copy">글로 복사하기</button>
+      </div>
+      <p id="msg" class="note">왼쪽을 채우면 카드가 바로 바뀌어요. 저장한 이미지는 패들렛이나 학급 게시판에 올려 서로 소개해요.</p>
+    </div>
+  </div>
+</main>
+<script src="common/cmi5.js"></script>
+<script>
+{
+  const KEY = 'aiep-g5-robot';
+  const $ = id => document.getElementById(id);
+  const TEXT = ['name', 'job', 'r0', 'r1', 'r2', 'me', 'maker'];
+  const PICK = ['shape', 'color', 'face', 'rel'];
+  let st = { shape: 'box', color: '#6c4ee0', face: 'smile', rel: '도우미' };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { /* storage blocked */ }
+  TEXT.forEach(k => { $(k).value = st[k] || ''; });
+  let done = false;
+
+  const cv = $('cv');
+  const ctx = cv.getContext('2d');
+  const FONT_T = "'Jua', 'Noto Sans KR', sans-serif";
+  const FONT_B = "'Noto Sans KR', 'Malgun Gothic', sans-serif";
+
+  function rr(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function wrap(text, x, y, maxW, lh, maxLines) {
+    /* break at spaces; split a word by letters only when it is wider than a line */
+    const parts = text.split(/(\s+)/).flatMap(w => (ctx.measureText(w).width > maxW ? [...w] : [w]));
+    let line = '', lines = [];
+    parts.forEach(w => {
+      if (ctx.measureText(line + w).width > maxW && line.trim()) { lines.push(line.trimEnd()); line = w.trimStart(); } else line += w;
+    });
+    if (line) lines.push(line);
+    lines = lines.slice(0, maxLines);
+    lines.forEach((l, n) => ctx.fillText(l, x, y + n * lh));
+    return lines.length;
+  }
+  function eyes(cx, cy, gap) {
+    ctx.fillStyle = '#fff';
+    [-gap, gap].forEach(d => { ctx.beginPath(); ctx.arc(cx + d, cy, 26, 0, Math.PI * 2); ctx.fill(); });
+    ctx.fillStyle = '#1b1d22';
+    [-gap, gap].forEach(d => {
+      ctx.beginPath();
+      if (st.face === 'kind') { ctx.lineWidth = 7; ctx.strokeStyle = '#1b1d22'; ctx.arc(cx + d, cy + 4, 13, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      else { ctx.arc(cx + d, cy, st.face === 'wow' ? 15 : 11, 0, Math.PI * 2); ctx.fill(); }
+      if (st.face === 'wow') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(cx + d + 5, cy - 6, 5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#1b1d22'; }
+    });
+  }
+  function robot(cx, cy) {
+    const c = st.color;
+    ctx.strokeStyle = '#1b1d22'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 150); ctx.lineTo(cx, cy - 115); ctx.stroke();
+    ctx.fillStyle = '#ffcf3f'; ctx.beginPath(); ctx.arc(cx, cy - 158, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = c;
+    if (st.shape === 'round') { ctx.beginPath(); ctx.arc(cx, cy, 118, 0, Math.PI * 2); ctx.fill(); }
+    else if (st.shape === 'tall') { rr(cx - 82, cy - 118, 164, 250, 50); ctx.fill(); }
+    else { rr(cx - 120, cy - 115, 240, 220, 46); ctx.fill(); }
+    ctx.fillStyle = '#ffffff33'; rr(cx - 70, cy - 85, 140, 90, 30); ctx.fill();
+    eyes(cx, cy - 40, 42);
+    ctx.strokeStyle = '#1b1d22'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath();
+    if (st.face === 'wow') ctx.arc(cx, cy + 22, 16, 0, Math.PI * 2);
+    else ctx.arc(cx, cy + 6, 34, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
+    ctx.fillStyle = '#ff8aa8'; ctx.globalAlpha = .6;
+    [-78, 78].forEach(d => { ctx.beginPath(); ctx.ellipse(cx + d, cy + 6, 16, 10, 0, 0, Math.PI * 2); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  function draw() {
+    const c = st.color;
+    ctx.clearRect(0, 0, 900, 1300);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 900, 1300);
+    ctx.fillStyle = c; ctx.fillRect(0, 0, 900, 120);
+    ctx.fillStyle = '#fff'; ctx.font = `52px ${FONT_T}`; ctx.textAlign = 'center';
+    ctx.fillText('우리가 만든 착한 AI 로봇', 450, 80);
+    ctx.fillStyle = c + '1f'; rr(40, 150, 820, 360, 40); ctx.fill();
+    robot(450, 340);
+    ctx.fillStyle = '#1b1d22'; ctx.font = `64px ${FONT_T}`;
+    ctx.fillText(st.name || '이름을 지어 주세요', 450, 590);
+    ctx.font = `bold 28px ${FONT_B}`;
+    const tag = `사람과의 관계 · ${st.rel}`;
+    const tw = ctx.measureText(tag).width + 48;
+    ctx.fillStyle = '#ffcf3f'; rr(450 - tw / 2, 615, tw, 52, 26); ctx.fill();
+    ctx.fillStyle = '#1b1d22'; ctx.fillText(tag, 450, 651);
+    ctx.textAlign = 'left';
+    ctx.font = `30px ${FONT_B}`; ctx.fillStyle = '#5a6070';
+    wrap(st.job || '누구를, 어떻게 돕는 로봇인지 적어 주세요.', 70, 720, 760, 42, 2);
+    ctx.fillStyle = c; ctx.font = `40px ${FONT_T}`; ctx.fillText('로봇이 지킬 약속', 70, 830);
+    ctx.font = `28px ${FONT_B}`;
+    let y = 880;
+    [st.r0, st.r1, st.r2].forEach((r, n) => {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(88, y - 10, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = `bold 24px ${FONT_B}`; ctx.textAlign = 'center'; ctx.fillText(n + 1, 88, y - 1);
+      ctx.textAlign = 'left'; ctx.font = `28px ${FONT_B}`; ctx.fillStyle = r ? '#1b1d22' : '#9aa3b5';
+      y += wrap(r || '약속을 적어 주세요', 122, y, 720, 36, 2) * 36 + 22;
+    });
+    ctx.fillStyle = c + '1f'; rr(40, 1140, 820, 110, 28); ctx.fill();
+    ctx.fillStyle = c; ctx.font = `30px ${FONT_T}`; ctx.fillText('나의 약속', 70, 1185);
+    ctx.fillStyle = '#1b1d22'; ctx.font = `26px ${FONT_B}`;
+    wrap(st.me || '로봇을 쓰는 내가 지킬 약속을 적어 주세요.', 210, 1185, 620, 34, 2);
+    ctx.textAlign = 'right'; ctx.fillStyle = '#5a6070'; ctx.font = `22px ${FONT_B}`;
+    ctx.fillText(`만든 사람: ${st.maker || '○○○'}`, 850, 1284);
+    ctx.textAlign = 'left';
+  }
+
+  function paintChips() {
+    PICK.forEach(k => $(k).querySelectorAll('button').forEach(b => {
+      const on = b.dataset.v === st[k];
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on);
+    }));
+  }
+  function update() {
+    TEXT.forEach(k => { st[k] = $(k).value.trim(); });
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* storage blocked */ }
+    draw();
+    const ready = st.name && st.job && st.r0 && st.r1 && st.r2 && st.me;
+    if (ready && !done && window.CMI5) {
+      done = true;
+      CMI5.note('http://adlnet.gov/expapi/verbs/responded', '착한 AI 로봇 설계', { response: `${st.name}(${st.rel}): ${st.job} / ${st.r0} / ${st.r1} / ${st.r2} / 나: ${st.me}` });
+      CMI5.complete();
+    }
+  }
+  PICK.forEach(k => $(k).addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    st[k] = b.dataset.v;
+    paintChips(); update();
+  }));
+  TEXT.forEach(k => $(k).addEventListener('input', update));
+
+  $('save').addEventListener('click', () => {
+    cv.toBlob(b => {
+      if (!b) { $('msg').textContent = '저장이 안 되면 카드 화면을 캡처해 주세요.'; return; }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b); a.download = `착한AI로봇_${st.name || '카드'}.png`;
+      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      $('msg').textContent = '이미지를 저장했어요!'; $('msg').className = 'copied';
+    });
+  });
+  $('copy').addEventListener('click', async () => {
+    const text = `[우리가 만든 착한 AI 로봇] ${st.name || ''} (${st.rel})\n하는 일: ${st.job}\n로봇이 지킬 약속\n1. ${st.r0}\n2. ${st.r1}\n3. ${st.r2}\n나의 약속: ${st.me}\n만든 사람: ${st.maker}`;
+    try { await navigator.clipboard.writeText(text); $('msg').textContent = '복사했어요! 학급 게시판에 붙여 넣으세요.'; $('msg').className = 'copied'; }
+    catch (e) { $('msg').textContent = '복사가 안 되면 카드를 보고 옮겨 적어 주세요.'; $('msg').className = 'note'; }
+  });
+
+  paintChips();
+  draw();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(draw);
+}
+</script>
+</body>
+</html>

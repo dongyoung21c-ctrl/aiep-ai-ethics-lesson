@@ -1,0 +1,7 @@
+/* 5학년 도덕 8단원(인공지능 로봇) pages: purple accent over the shared styles */
+:root {
+  --sky: #6c4ee0;
+  --sky-deep: #4b2fb8;
+  --sky-pale: #efeaff;
+}
+.robot-tag { display: inline-block; background: var(--sun); color: var(--ink); border-radius: 999px; padding: 2px 12px; font-size: 15px; font-weight: 700; }
